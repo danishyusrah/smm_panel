@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Kelola Pesanan - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "admin-primary": "#1e293b",
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f8fafc", "on-surface": "#0f172a",
+              "outline": "#64748b", "success": "#10b981", "error": "#ef4444"
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Mobile Header Bar -->
+    <div class="md:hidden bg-admin-primary text-white flex items-center justify-between px-4 py-3 sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 bg-white text-admin-primary rounded-lg flex items-center justify-center font-black text-sm">AD</div>
+            <span class="font-bold text-sm">Admin Panel</span>
+        </div>
+        <button onclick="toggleAdminSidebar()" class="p-1.5 rounded-lg hover:bg-white/10">
+            <span class="material-symbols-outlined text-xl">menu</span>
+        </button>
+    </div>
+
+    <!-- Sidebar Admin -->
+    <aside id="admin-sidebar" class="w-full md:w-64 bg-admin-primary text-white flex-col shrink-0 hidden md:flex">
+        <div class="p-6 border-b border-white/10 flex items-center gap-3">
+            <div class="w-8 h-8 bg-white text-admin-primary rounded-lg flex items-center justify-center font-black">AD</div>
+            <span class="font-black tracking-tight text-xl">Admin Panel</span>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="admin_index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">dashboard</span> Ringkasan
+            </a>
+            <a href="admin_users.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">group</span> Kelola Pengguna
+            </a>
+            <a href="admin_orders.html" class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-bold rounded-xl transition-all">
+                <span class="material-symbols-outlined">shopping_cart</span> Kelola Pesanan
+            </a>
+            <a href="admin_deposits.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">account_balance_wallet</span> Kelola Deposit
+            </a>
+            <a href="admin_tickets.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">confirmation_number</span> Kelola Tiket
+            </a>
+            <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl font-medium transition-all mt-8 border-t border-white/10 pt-6">
+                <span class="material-symbols-outlined">arrow_back</span> Kembali ke Member
+            </a>
+        </nav>
+        <div class="p-6">
+            <button onclick="logout()" class="w-full py-3 bg-error/20 hover:bg-error/30 text-error rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">logout</span> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+        <header class="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+                <h1 class="text-3xl font-black text-on-surface tracking-tight">Kelola Pesanan</h1>
+                <p class="text-outline font-medium mt-1">Daftar seluruh pesanan yang masuk ke sistem.</p>
+            </div>
+            <button onclick="checkAllStatus()" id="btn-sync" class="bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-primary/20 flex items-center gap-2 hover:scale-105 transition-all active:scale-95">
+                <span class="material-symbols-outlined text-[18px]">update</span>
+                Cek Semua Status
+            </button>
+        </header>
+
+        <!-- Order Table -->
+        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-100">
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Order ID</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Pengguna</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Layanan & Target</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Kuantitas</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="order-table-body" class="divide-y divide-slate-100">
+                        <!-- Data Pesanan -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer Credit -->
+        <div class="text-center pt-8 pb-4 text-xs text-slate-400">
+            Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+        </div>
+    </main>
+
+    <script>
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('admin-sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex');
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        const getStatusClass = (status) => {
+            const s = status.toLowerCase();
+            if (s === 'success') return 'bg-green-100 text-green-700';
+            if (s === 'error' || s === 'canceled') return 'bg-red-100 text-red-700';
+            if (s === 'processing') return 'bg-blue-100 text-blue-700';
+            if (s === 'partial') return 'bg-orange-100 text-orange-700';
+            return 'bg-yellow-100 text-yellow-700';
+        };
+
+        async function fetchAllOrders() {
+            const token = localStorage.getItem('jwt_token');
+            const tbody = document.getElementById('order-table-body');
+            tbody.innerHTML = '<tr><td colspan="6" class="p-10 text-center font-bold text-outline">Memuat data pesanan...</td></tr>';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/admin/orders', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                if(!response.ok) throw new Error(result.error);
+
+                tbody.innerHTML = '';
+                result.data.forEach(order => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="px-6 py-4">
+                            <p class="text-xs font-bold text-outline">#${order.id}</p>
+                            <p class="text-[10px] font-mono text-slate-400 mt-1">Prov ID: ${order.provider_order_id || '-'}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm font-bold text-on-surface">${order.user.name}</p>
+                            <p class="text-[10px] text-outline font-medium">${order.user.email}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm font-bold text-on-surface line-clamp-1">${order.service.name}</p>
+                            <p class="text-xs text-primary font-medium truncate mt-1">${order.target}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm font-bold text-on-surface">${order.quantity.toLocaleString('id-ID')}</p>
+                            <p class="text-[10px] text-outline font-black mt-1">${formatRupiah(order.price)}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-md text-[10px] font-black uppercase ${getStatusClass(order.status)}">${order.status}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-xs text-outline font-medium">${new Date(order.created_at).toLocaleString('id-ID')}</p>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center font-bold text-error">Gagal: ${error.message}</td></tr>`;
+            }
+        }
+
+        async function checkAllStatus() {
+            const btn = document.getElementById('btn-sync');
+            const token = localStorage.getItem('jwt_token');
+            btn.disabled = true;
+            btn.innerHTML = 'Memproses...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/admin/orders/check-status', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                alert(result.message);
+                fetchAllOrders();
+            } catch (error) {
+                alert("Gagal: " + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">update</span> Cek Semua Status';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('user_role') !== 'admin') return window.location.href = 'index.html';
+            fetchAllOrders();
+        });
+    </script>
+</body>
+</html>

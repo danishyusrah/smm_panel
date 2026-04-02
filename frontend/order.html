@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Pemesanan Baru - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a", "secondary": "#586976"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm border-b border-surface-container-highest px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">PP</div>
+            <span class="font-black text-lg tracking-tight hidden sm:block">Pedia Panel</span>
+        </div>
+        <div class="flex items-center gap-4 sm:gap-6">
+            <a href="index.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
+            <a href="history.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
+            <a href="#" onclick="logout()" class="text-sm font-bold text-error hover:underline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-8">
+        <div class="mb-8">
+            <h1 class="text-2xl md:text-3xl font-black text-on-surface tracking-tight">Pemesanan Baru</h1>
+            <p class="text-sm font-medium text-outline mt-1">Pilih layanan dan masukkan detail target pemesanan Anda.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Form Column -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-3xl shadow-sm border border-surface-container-low p-6 md:p-8">
+
+                    <!-- Alert Boxes -->
+                    <div id="error-box" class="hidden mb-6 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-3">
+                        <span class="material-symbols-outlined text-red-500 shrink-0" data-icon="error">error</span>
+                        <span id="error-message">Terjadi kesalahan.</span>
+                    </div>
+                    <div id="success-box" class="hidden mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-3">
+                        <span class="material-symbols-outlined text-green-500 shrink-0" data-icon="check_circle">check_circle</span>
+                        <span id="success-message">Pesanan berhasil dibuat!</span>
+                    </div>
+
+                    <form id="order-form" class="space-y-6">
+                        <!-- Kategori -->
+                        <div>
+                            <label class="block text-sm font-bold text-on-surface mb-2" for="category">Kategori</label>
+                            <div class="relative">
+                                <select id="category" class="w-full pl-4 pr-10 py-3 bg-surface-container-low border-none rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:bg-white outline-none appearance-none transition-all cursor-pointer">
+                                    <option value="">Memuat kategori...</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-outline pointer-events-none" data-icon="expand_more">expand_more</span>
+                            </div>
+                        </div>
+
+                        <!-- Layanan -->
+                        <div>
+                            <label class="block text-sm font-bold text-on-surface mb-2" for="service">Layanan</label>
+                            <div class="relative">
+                                <select id="service" disabled class="w-full pl-4 pr-10 py-3 bg-surface-container-low border-none rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary focus:bg-white outline-none appearance-none transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <option value="">Pilih kategori terlebih dahulu</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-outline pointer-events-none" data-icon="expand_more">expand_more</span>
+                            </div>
+                        </div>
+
+                        <!-- Target -->
+                        <div>
+                            <label class="block text-sm font-bold text-on-surface mb-2" for="target">Target (URL/Username)</label>
+                            <input id="target" type="text" required placeholder="https://instagram.com/p/xxx atau @username" class="w-full px-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                        </div>
+
+                        <!-- Kuantitas -->
+                        <div>
+                            <label class="block text-sm font-bold text-on-surface mb-2" for="quantity">Kuantitas</label>
+                            <input id="quantity" type="number" required placeholder="1000" class="w-full px-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="w-full bg-primary hover:bg-[#39566c] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2 mt-4">
+                            <span class="material-symbols-outlined text-sm" data-icon="shopping_cart">shopping_cart</span>
+                            <span>Buat Pesanan</span>
+                            <span class="material-symbols-outlined text-sm hidden animate-spin" id="loading-spinner" data-icon="progress_activity">progress_activity</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Information Column -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Detail Layanan Box -->
+                <div class="bg-white rounded-3xl shadow-sm border border-surface-container-low p-6">
+                    <h3 class="font-black text-on-surface text-lg mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary" data-icon="info">info</span>
+                        Detail Layanan
+                    </h3>
+
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-xs font-bold text-outline uppercase tracking-wider mb-1">Harga per 1000</p>
+                            <p id="info-price" class="text-lg font-black text-secondary">Rp 0</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-xs font-bold text-outline uppercase tracking-wider mb-1">Min. Order</p>
+                                <p id="info-min" class="text-sm font-bold text-on-surface">0</p>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-outline uppercase tracking-wider mb-1">Max. Order</p>
+                                <p id="info-max" class="text-sm font-bold text-on-surface">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kalkulasi Harga Box -->
+                <div class="bg-surface-container-low rounded-3xl p-6 border border-surface-container-highest">
+                    <h3 class="font-black text-on-surface mb-2">Total Biaya</h3>
+                    <p class="text-xs font-medium text-outline mb-4">Total harga yang akan dipotong dari saldo Anda.</p>
+                    <div class="bg-white rounded-2xl py-4 px-5 text-center shadow-sm">
+                        <span id="total-price" class="text-3xl font-black text-primary">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let allServices = [];
+        let selectedService = null;
+
+        // Utility Functions
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user_role');
+            window.location.href = 'login.html';
+        }
+
+        // Cek Login Saat Halaman Dimuat
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('jwt_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            await fetchServices(token);
+        });
+
+        // Fetch Data Layanan dari Backend
+        async function fetchServices(token) {
+            try {
+                const response = await fetch('http://localhost:8080/api/services', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+
+                if (!response.ok) throw new Error(result.error);
+
+                allServices = result.data;
+                populateCategories();
+            } catch (error) {
+                showError("Gagal memuat data dari server: " + error.message);
+            }
+        }
+
+        // Mengisi Dropdown Kategori
+        function populateCategories() {
+            const categorySelect = document.getElementById('category');
+
+            // Ekstrak nama kategori yang unik
+            const uniqueCategories = [...new Set(allServices.map(s => s.category.name))].sort();
+
+            categorySelect.innerHTML = '<option value="">-- Pilih Kategori --</option>';
+            uniqueCategories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        // Event Listener: Kategori Berubah
+        document.getElementById('category').addEventListener('change', function(e) {
+            const catName = e.target.value;
+            const serviceSelect = document.getElementById('service');
+
+            // Reset state
+            selectedService = null;
+            updateInfoPanel();
+
+            if (!catName) {
+                serviceSelect.innerHTML = '<option value="">Pilih kategori terlebih dahulu</option>';
+                serviceSelect.disabled = true;
+                return;
+            }
+
+            // Filter layanan berdasarkan kategori
+            const filteredServices = allServices.filter(s => s.category.name === catName);
+
+            serviceSelect.innerHTML = '<option value="">-- Pilih Layanan --</option>';
+            filteredServices.forEach(srv => {
+                const option = document.createElement('option');
+                option.value = srv.id;
+                option.textContent = srv.name;
+                serviceSelect.appendChild(option);
+            });
+
+            serviceSelect.disabled = false;
+        });
+
+        // Event Listener: Layanan Berubah
+        document.getElementById('service').addEventListener('change', function(e) {
+            const serviceId = parseInt(e.target.value);
+            selectedService = allServices.find(s => s.id === serviceId);
+
+            updateInfoPanel();
+            calculateTotalPrice(); // Hitung ulang jika ada kuantitas yang sudah diketik
+        });
+
+        // Event Listener: Kuantitas Diketik
+        document.getElementById('quantity').addEventListener('input', calculateTotalPrice);
+
+        // Update Panel Informasi Kanan
+        function updateInfoPanel() {
+            if (!selectedService) {
+                document.getElementById('info-price').textContent = 'Rp 0';
+                document.getElementById('info-min').textContent = '0';
+                document.getElementById('info-max').textContent = '0';
+                document.getElementById('quantity').min = 0;
+                return;
+            }
+
+            document.getElementById('info-price').textContent = formatRupiah(selectedService.price);
+            document.getElementById('info-min').textContent = selectedService.min.toLocaleString('id-ID');
+            document.getElementById('info-max').textContent = selectedService.max.toLocaleString('id-ID');
+
+            document.getElementById('quantity').min = selectedService.min;
+            document.getElementById('quantity').max = selectedService.max;
+        }
+
+        // Kalkulasi Total Harga Otomatis
+        function calculateTotalPrice() {
+            const qtyInput = document.getElementById('quantity').value;
+            const totalEl = document.getElementById('total-price');
+
+            if (!selectedService || !qtyInput || isNaN(qtyInput) || qtyInput < 0) {
+                totalEl.textContent = 'Rp 0';
+                return;
+            }
+
+            // Rumus SMM: (Harga per 1000) * Kuantitas
+            const total = (selectedService.price / 1000) * parseInt(qtyInput);
+            totalEl.textContent = formatRupiah(total);
+        }
+
+        // Menampilkan Notifikasi
+        function showError(msg) {
+            document.getElementById('error-box').classList.remove('hidden');
+            document.getElementById('error-message').textContent = msg;
+            document.getElementById('success-box').classList.add('hidden');
+        }
+
+        // Submit Form Order
+        document.getElementById('order-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const serviceId = document.getElementById('service').value;
+            const target = document.getElementById('target').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const token = localStorage.getItem('jwt_token');
+
+            if (!serviceId) {
+                showError("Silakan pilih layanan terlebih dahulu.");
+                return;
+            }
+
+            // UI Loading state
+            const submitBtn = document.getElementById('submit-btn');
+            const btnText = submitBtn.querySelector('span:nth-child(2)');
+            const spinner = document.getElementById('loading-spinner');
+
+            submitBtn.disabled = true;
+            btnText.textContent = 'Memproses...';
+            spinner.classList.remove('hidden');
+            document.getElementById('error-box').classList.add('hidden');
+            document.getElementById('success-box').classList.add('hidden');
+
+            try {
+                const response = await fetch('http://localhost:8080/api/order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        service_id: parseInt(serviceId),
+                        target: target,
+                        quantity: quantity
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) throw new Error(result.error || 'Gagal membuat pesanan');
+
+                // Jika sukses
+                document.getElementById('success-box').classList.remove('hidden');
+                document.getElementById('success-message').textContent = result.message + " Saldo Anda telah dipotong.";
+
+                // Reset form & kalkulator
+                document.getElementById('order-form').reset();
+                document.getElementById('service').innerHTML = '<option value="">Pilih kategori terlebih dahulu</option>';
+                document.getElementById('service').disabled = true;
+                selectedService = null;
+                updateInfoPanel();
+                calculateTotalPrice();
+
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                // Kembalikan UI tombol
+                submitBtn.disabled = false;
+                btnText.textContent = 'Buat Pesanan';
+                spinner.classList.add('hidden');
+            }
+        });
+    </script>
+
+    <div class="text-center py-3 text-xs text-slate-400">
+        Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+    </div>
+</body>
+</html>

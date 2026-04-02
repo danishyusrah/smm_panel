@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Riwayat Pesanan - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a", "secondary": "#586976"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm border-b border-surface-container-highest px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">PP</div>
+            <span class="font-black text-lg tracking-tight hidden sm:block">Pedia Panel</span>
+        </div>
+        <div class="flex items-center gap-4 sm:gap-6">
+            <a href="index.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
+            <a href="order.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Buat Pesanan</a>
+            <a href="#" onclick="logout()" class="text-sm font-bold text-error hover:underline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-8">
+        <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-on-surface tracking-tight">Riwayat Pesanan</h1>
+                <p class="text-sm font-medium text-outline mt-1">Pantau status pesanan dan transaksi Anda di sini.</p>
+            </div>
+            <button onclick="fetchHistory()" class="flex items-center gap-2 bg-white border border-surface-container-highest hover:bg-surface-container-low px-4 py-2 rounded-xl text-sm font-bold text-on-surface shadow-sm transition-all">
+                <span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>
+                Refresh Data
+            </button>
+        </div>
+
+        <!-- Tabel Riwayat (Desktop) / List Card (Mobile) -->
+        <div class="bg-white rounded-3xl shadow-sm border border-surface-container-low overflow-hidden">
+
+            <div id="loading-state" class="p-10 text-center flex flex-col items-center justify-center">
+                <span class="material-symbols-outlined animate-spin text-4xl text-primary mb-3" data-icon="progress_activity">progress_activity</span>
+                <p class="text-sm font-bold text-outline">Memuat riwayat pesanan...</p>
+            </div>
+
+            <div id="error-state" class="hidden p-10 text-center">
+                <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <span class="material-symbols-outlined text-red-500 text-3xl" data-icon="error">error</span>
+                </div>
+                <p id="error-message" class="text-sm font-bold text-red-600"></p>
+            </div>
+
+            <div id="empty-state" class="hidden p-12 text-center">
+                <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-outline text-4xl" data-icon="receipt_long">receipt_long</span>
+                </div>
+                <h3 class="text-lg font-black text-on-surface mb-1">Belum Ada Transaksi</h3>
+                <p class="text-sm font-medium text-outline mb-6">Anda belum pernah membuat pesanan layanan apapun.</p>
+                <a href="order.html" class="inline-flex items-center gap-2 bg-primary hover:bg-[#39566c] text-white px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-md">
+                    Buat Pesanan Pertama
+                </a>
+            </div>
+
+            <!-- Table Container (Desktop) -->
+            <div id="table-container" class="hidden overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-surface-container-low border-b border-surface-container-highest">
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider min-w-[200px]">Layanan</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Target</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider text-right">Biaya</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider text-center">Status</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body" class="divide-y divide-surface-container-highest">
+                        <!-- Data rows will be injected here by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Card List -->
+            <div id="mobile-history-list" class="hidden md:hidden space-y-3 p-4">
+                <!-- Cards rendered by JS -->
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        // Format tanggal dari API (contoh: 2026-04-02T10:00:00Z -> 02 Apr 2026, 17:00)
+        const formatDate = (dateString) => {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('id-ID', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            }).format(date);
+        };
+
+        // Mengembalikan class Tailwind untuk badge status
+        const getStatusBadge = (status) => {
+            const s = status.toLowerCase();
+            if (s === 'success') return 'bg-green-100 text-green-700 border-green-200';
+            if (s === 'error' || s === 'canceled') return 'bg-red-100 text-red-700 border-red-200';
+            if (s === 'processing') return 'bg-blue-100 text-blue-700 border-blue-200';
+            if (s === 'partial') return 'bg-orange-100 text-orange-700 border-orange-200';
+            return 'bg-yellow-100 text-yellow-700 border-yellow-200'; // default: pending
+        };
+
+        const getStatusIcon = (status) => {
+            const s = status.toLowerCase();
+            if (s === 'success') return 'check_circle';
+            if (s === 'error' || s === 'canceled') return 'cancel';
+            if (s === 'processing') return 'cycle';
+            if (s === 'partial') return 'contrast';
+            return 'schedule'; // default: pending
+        };
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user_role');
+            window.location.href = 'login.html';
+        }
+
+        // Cek Login Saat Halaman Dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('jwt_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            fetchHistory();
+        });
+
+        async function fetchHistory() {
+            const token = localStorage.getItem('jwt_token');
+            const loadingState = document.getElementById('loading-state');
+            const errorState = document.getElementById('error-state');
+            const emptyState = document.getElementById('empty-state');
+            const tableContainer = document.getElementById('table-container');
+            const tbody = document.getElementById('history-body');
+            const mobileList = document.getElementById('mobile-history-list');
+
+            // Reset UI to loading
+            loadingState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            tableContainer.className = 'hidden overflow-x-auto';
+            mobileList.classList.add('hidden');
+            tbody.innerHTML = '';
+            mobileList.innerHTML = '';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/history', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) throw new Error(result.error || "Gagal memuat riwayat");
+
+                const orders = result.data;
+                loadingState.classList.add('hidden');
+
+                if (!orders || orders.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                // Render Data
+                orders.forEach(order => {
+                    const serviceName = order.service ? order.service.name : "Layanan Dihapus";
+                    const badgeClass = getStatusBadge(order.status);
+                    const iconName = getStatusIcon(order.status);
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-surface-container/50 transition-colors";
+
+                    tr.innerHTML = `
+                        <td class="px-6 py-4">
+                            <span class="text-xs font-bold text-outline">#${order.id}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm font-bold text-on-surface line-clamp-2">${serviceName}</p>
+                            <p class="text-xs font-medium text-outline mt-1">Qty: <span class="text-on-surface font-bold">${order.quantity.toLocaleString('id-ID')}</span></p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="max-w-[150px] md:max-w-[200px] truncate">
+                                <span class="text-sm font-medium text-primary bg-primary/10 px-2 py-1 rounded-md" title="${order.target}">${order.target}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <span class="text-sm font-black text-secondary">${formatRupiah(order.price)}</span>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border ${badgeClass}">
+                                <span class="material-symbols-outlined text-[14px]" data-icon="${iconName}">${iconName}</span>
+                                <span class="text-xs font-bold uppercase tracking-wider">${order.status}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-xs font-medium text-outline">${formatDate(order.created_at)}</span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    // Mobile Card
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl p-4 shadow-sm border border-slate-100';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between mb-2">
+                            <div>
+                                <p class="font-bold text-sm text-slate-800">${serviceName}</p>
+                                <p class="text-xs text-slate-400">#${order.id}</p>
+                            </div>
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border ${badgeClass}">
+                                <span class="material-symbols-outlined text-[14px]" data-icon="${iconName}">${iconName}</span>
+                                <span class="text-xs font-bold uppercase tracking-wider">${order.status}</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 truncate mb-2">${order.target}</p>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-400">${formatDate(order.created_at)}</span>
+                            <span class="font-semibold text-slate-700">${formatRupiah(order.price)}</span>
+                        </div>
+                    `;
+                    mobileList.appendChild(card);
+                });
+
+                tableContainer.className = 'overflow-x-auto hidden md:block';
+                mobileList.classList.remove('hidden');
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                document.getElementById('error-message').textContent = error.message;
+                errorState.classList.remove('hidden');
+            }
+        }
+    </script>
+
+    <div class="text-center py-3 text-xs text-slate-400">
+        Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+    </div>
+</body>
+</html>

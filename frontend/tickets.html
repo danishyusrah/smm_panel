@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tiket Bantuan - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a", "secondary": "#586976"
+            },
+            fontFamily: { "sans": ["Inter", "sans-serif"] }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm border-b border-surface-container-highest px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">PP</div>
+            <span class="font-black text-lg tracking-tight hidden sm:block">Pedia Panel</span>
+        </div>
+        <div class="flex items-center gap-4 sm:gap-6">
+            <a href="index.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
+            <a href="history.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
+            <button onclick="openCreateModal()" class="bg-primary text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-primary/20">Buat Tiket Baru</button>
+        </div>
+    </nav>
+
+    <div class="max-w-5xl mx-auto px-4 md:px-6 py-8">
+        <div class="mb-8">
+            <h1 class="text-2xl font-black text-on-surface tracking-tight">Riwayat Tiket</h1>
+            <p class="text-sm font-medium text-outline mt-1">Komunikasikan kendala Anda langsung kepada tim admin kami.</p>
+        </div>
+
+        <!-- Tiket List -->
+        <div class="grid grid-cols-1 gap-4" id="tickets-list">
+            <!-- Data Tiket -->
+            <div class="p-12 text-center bg-white rounded-3xl border border-surface-container-low">
+                <span class="material-symbols-outlined animate-spin text-primary text-4xl mb-2">progress_activity</span>
+                <p class="text-sm font-bold text-outline">Memuat tiket...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Create Tiket -->
+    <div id="modal-create" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden p-8">
+            <h3 class="text-xl font-black text-on-surface mb-2">Buat Tiket Baru</h3>
+            <p class="text-sm font-medium text-outline mb-6">Jelaskan kendala Anda (Order ID, Deposit, dll) secara rinci.</p>
+
+            <form id="form-create-ticket" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Subjek / Judul</label>
+                    <input type="text" id="subject" required placeholder="Contoh: Pesanan #123 Belum Masuk" class="w-full px-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2">Pesan</label>
+                    <textarea id="message" required rows="4" placeholder="Halo admin, mohon bantuannya..." class="w-full px-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none transition-all"></textarea>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeCreateModal()" class="flex-1 py-3 bg-surface-container-highest text-outline rounded-xl font-bold text-sm">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20">Kirim Tiket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const formatTime = (d) => new Date(d).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+
+        function openCreateModal() { document.getElementById('modal-create').classList.remove('hidden'); }
+        function closeCreateModal() { document.getElementById('modal-create').classList.add('hidden'); }
+
+        async function fetchMyTickets() {
+            const token = localStorage.getItem('jwt_token');
+            const list = document.getElementById('tickets-list');
+
+            try {
+                const response = await fetch('http://localhost:8080/api/tickets', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+
+                if (result.data.length === 0) {
+                    list.innerHTML = `<div class="p-12 text-center bg-white rounded-3xl border border-surface-container-low"><p class="text-sm font-bold text-outline">Anda belum memiliki tiket bantuan.</p></div>`;
+                    return;
+                }
+
+                list.innerHTML = '';
+                result.data.forEach(t => {
+                    const statusColor = t.status === 'open' ? 'bg-yellow-100 text-yellow-700' : t.status === 'answered' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-700';
+                    list.innerHTML += `
+                        <div class="bg-white p-6 rounded-3xl border border-surface-container-low flex items-center justify-between hover:shadow-md transition-all cursor-pointer" onclick="window.location.href='ticket_detail.html?id=${t.id}'">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-surface-container-low rounded-2xl flex items-center justify-center text-primary">
+                                    <span class="material-symbols-outlined">confirmation_number</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-on-surface">${t.subject}</h4>
+                                    <p class="text-xs text-outline font-medium">Dibuat pada ${formatTime(t.created_at)}</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase ${statusColor}">${t.status}</span>
+                        </div>
+                    `;
+                });
+            } catch (e) { alert("Gagal memuat tiket"); }
+        }
+
+        document.getElementById('form-create-ticket').onsubmit = async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('jwt_token');
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+
+            try {
+                const res = await fetch('http://localhost:8080/api/tickets', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subject, message })
+                });
+                if (res.ok) {
+                    alert("Tiket berhasil dibuat!");
+                    location.reload();
+                }
+            } catch (e) { alert("Gagal mengirim tiket"); }
+        };
+
+        document.addEventListener('DOMContentLoaded', fetchMyTickets);
+    </script>
+
+    <div class="text-center py-3 text-xs text-slate-400">
+        Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+    </div>
+</body>
+</html>

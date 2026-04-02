@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>API Documentation - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "secondary": "#586976",
+              "code-bg": "#1e293b"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"],
+              "mono": ["Fira Code", "monospace"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; scroll-behavior: smooth; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        pre { font-family: 'Fira Code', monospace; }
+        code { font-family: 'Fira Code', monospace; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface flex">
+
+    <!-- Sidebar (Desktop) -->
+    <aside class="hidden md:flex flex-col w-64 fixed inset-y-0 left-0 bg-white border-r border-surface-container-highest z-50">
+        <div class="h-20 flex items-center px-8 border-b border-surface-container-highest">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold mr-3">PP</div>
+            <span class="font-black text-lg tracking-tight">API Docs</span>
+        </div>
+        <div class="flex-1 py-6 px-4 space-y-1 overflow-y-auto no-scrollbar">
+            <p class="px-4 text-[10px] font-black uppercase text-outline tracking-widest mb-2">Pendahuluan</p>
+            <a href="#intro" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Informasi Umum</a>
+            <a href="#auth" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Autentikasi</a>
+            <a href="#limits" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Batasan Laju</a>
+
+            <p class="px-4 text-[10px] font-black uppercase text-outline tracking-widest mt-6 mb-2">Endpoint</p>
+            <a href="#balance" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Cek Saldo</a>
+            <a href="#services" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Daftar Layanan</a>
+            <a href="#order" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Buat Pesanan</a>
+            <a href="#status" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Cek Status</a>
+            <a href="#refill" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Refill (Isi Ulang)</a>
+
+            <p class="px-4 text-[10px] font-black uppercase text-outline tracking-widest mt-6 mb-2">Integrasi</p>
+            <a href="#glossary" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Glosarium Status</a>
+            <a href="#security" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Keamanan</a>
+            <a href="#examples" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Contoh Kode</a>
+            <a href="#errors" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Kode Kesalahan</a>
+
+            <div class="mt-10 pt-6 border-t border-surface-container-highest">
+                <a href="index.html" class="flex items-center gap-3 px-4 py-2 text-sm text-primary hover:bg-primary/5 rounded-xl font-bold transition-all">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Kembali ke Panel
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 w-full">
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-surface-container-highest sticky top-0 z-40 flex items-center justify-between px-6 md:px-12">
+            <div class="flex items-center gap-3">
+                <button id="btn-menu" class="md:hidden p-2 rounded-xl hover:bg-slate-100" onclick="toggleMobileMenu()">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h1 class="text-xl font-black">Dokumentasi Integrasi API</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-black uppercase rounded-full">v1.0 Stable</span>
+            </div>
+        </header>
+
+        <div class="p-6 md:p-12 max-w-4xl mx-auto space-y-20 pb-32">
+
+            <!-- Intro -->
+            <section id="intro" class="scroll-mt-24">
+                <h2 class="text-3xl font-black text-on-surface tracking-tight mb-4">Informasi Umum</h2>
+                <p class="text-outline leading-relaxed font-medium">
+                    API Ethereal Curator memungkinkan Anda untuk menghubungkan sistem Anda dengan layanan kami secara otomatis. Seluruh request dilakukan menggunakan metode <code class="bg-surface-container-highest px-1.5 py-0.5 rounded text-primary">POST</code> dan respon akan dikembalikan dalam format <code class="text-primary font-bold">JSON</code>.
+                </p>
+                <div class="mt-8 p-6 bg-white border border-surface-container-highest rounded-3xl shadow-sm">
+                    <p class="text-xs font-bold text-outline uppercase tracking-wider mb-2">API URL Endpoint</p>
+                    <div class="flex items-center justify-between bg-surface-container-low p-4 rounded-2xl font-mono text-sm text-on-surface select-all">
+                        <span>http://localhost:8080/api/v1</span>
+                        <span class="material-symbols-outlined text-outline text-sm cursor-pointer hover:text-primary" onclick="copyToClipboard('http://localhost:8080/api/v1')">content_copy</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Authentication -->
+            <section id="auth" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined">key</span>
+                    </div>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight">Autentikasi</h2>
+                </div>
+                <p class="text-outline leading-relaxed font-medium mb-6">
+                    Setiap request harus menyertakan <code class="text-primary font-bold">api_key</code> Anda di dalam body request. Anda dapat menemukan API Key Anda di halaman Pengaturan Akun.
+                </p>
+                <div class="bg-code-bg rounded-3xl p-6 text-white overflow-hidden shadow-xl">
+                    <p class="text-[10px] font-black text-white/40 uppercase tracking-widest mb-4">Parameter Wajib</p>
+                    <table class="w-full text-xs text-left">
+                        <thead>
+                            <tr class="border-b border-white/10">
+                                <th class="pb-3 text-white/60">Field</th>
+                                <th class="pb-3 text-white/60">Tipe</th>
+                                <th class="pb-3 text-white/60">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5">
+                            <tr>
+                                <td class="py-3 font-mono text-primary">api_key</td>
+                                <td class="py-3">String</td>
+                                <td class="py-3 text-white/60">Kunci akses unik Anda.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 font-mono text-primary">action</td>
+                                <td class="py-3">String</td>
+                                <td class="py-3 text-white/60">Tindakan yang ingin dilakukan (balance, services, order, status, refill).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Rate Limiting -->
+            <section id="limits" class="scroll-mt-24">
+                <h3 class="text-xl font-black text-on-surface mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">speed</span>
+                    Batasan Laju (Rate Limiting)
+                </h3>
+                <p class="text-outline font-medium leading-relaxed mb-6">
+                    Untuk menjaga stabilitas server, kami membatasi jumlah request yang dapat dilakukan oleh setiap API Key. Jika Anda melewati batas ini, server akan mengembalikan error <code class="text-error font-bold">429 Too Many Requests</code>.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-6 bg-white border border-surface-container-highest rounded-3xl">
+                        <p class="text-xs font-bold text-outline uppercase mb-1">Limit Standar</p>
+                        <p class="text-2xl font-black text-on-surface">30 Request / Menit</p>
+                        <p class="text-xs text-outline mt-2">Berlaku untuk semua endpoint kecuali 'order'.</p>
+                    </div>
+                    <div class="p-6 bg-white border border-surface-container-highest rounded-3xl">
+                        <p class="text-xs font-bold text-outline uppercase mb-1">Limit Pesanan</p>
+                        <p class="text-2xl font-black text-on-surface">10 Request / Menit</p>
+                        <p class="text-xs text-outline mt-2">Dibatasi lebih ketat untuk mencegah spam pesanan.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Balance Endpoint -->
+            <section id="balance" class="scroll-mt-24">
+                <h3 class="text-xl font-black text-on-surface mb-4">Cek Saldo</h3>
+                <p class="text-outline font-medium mb-6">Mengambil sisa saldo akun Anda saat ini.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Request Body</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-blue-300">
+{
+  "api_key": "YOUR_API_KEY",
+  "action": "balance"
+}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Respon Sukses</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-green-300">
+{
+  "status": true,
+  "data": {
+    "balance": 150000,
+    "currency": "IDR"
+  }
+}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services Endpoint -->
+            <section id="services" class="scroll-mt-24">
+                <h3 class="text-xl font-black text-on-surface mb-4">Daftar Layanan</h3>
+                <p class="text-outline font-medium mb-6">Mengambil daftar layanan terbaru beserta harga dan batas pesanan.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Request Body</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-blue-300">
+{
+  "api_key": "YOUR_API_KEY",
+  "action": "services"
+}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Contoh Respon (JSON)</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-green-300 overflow-x-auto no-scrollbar">
+{
+  "status": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "IG Followers",
+      "price": 5000,
+      "min": 100,
+      "max": 10000
+    }
+  ]
+}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Order Endpoint -->
+            <section id="order" class="scroll-mt-24">
+                <h3 class="text-xl font-black text-on-surface mb-4">Membuat Pesanan</h3>
+                <p class="text-outline font-medium mb-6">Gunakan endpoint ini untuk menempatkan pesanan baru secara otomatis.</p>
+
+                <div class="bg-code-bg rounded-3xl p-6 text-white mb-6">
+                    <p class="text-xs font-bold text-white/40 uppercase tracking-widest mb-4">Parameter Tambahan</p>
+                    <ul class="space-y-3 text-xs">
+                        <li class="flex gap-4"><span class="font-mono text-primary w-24">service</span> <span class="text-white/60">ID layanan yang dipilih.</span></li>
+                        <li class="flex gap-4"><span class="font-mono text-primary w-24">target</span> <span class="text-white/60">URL atau username target pesanan.</span></li>
+                        <li class="flex gap-4"><span class="font-mono text-primary w-24">quantity</span> <span class="text-white/60">Jumlah pesanan (sesuai min/max).</span></li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Request Body</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-blue-300">
+{
+  "api_key": "YOUR_API_KEY",
+  "action": "order",
+  "service": 1,
+  "target": "username",
+  "quantity": 1000
+}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Respon Sukses</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-green-300">
+{
+  "status": true,
+  "data": {
+    "order_id": 12345,
+    "start_count": 0,
+    "price": 5000
+  }
+}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Status Endpoint -->
+            <section id="status" class="scroll-mt-24">
+                <h3 class="text-xl font-black text-on-surface mb-4">Cek Status Pesanan</h3>
+                <p class="text-outline font-medium mb-6">Memeriksa progres pesanan yang sudah dibuat.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Request Body</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-blue-300">
+{
+  "api_key": "YOUR_API_KEY",
+  "action": "status",
+  "order": 12345
+}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Respon Sukses</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-green-300">
+{
+  "status": true,
+  "data": {
+    "status": "Success",
+    "start_count": 1000,
+    "remains": 0
+  }
+}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Refill Endpoint -->
+            <section id="refill" class="scroll-mt-24">
+                <h3 class="text-xl font-black text-on-surface mb-4">Request Refill (Isi Ulang)</h3>
+                <p class="text-outline font-medium mb-6">Mengirimkan permintaan isi ulang untuk pesanan yang mengalami penurunan (khusus layanan bergaransi).</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Request Body</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-blue-300">
+{
+  "api_key": "YOUR_API_KEY",
+  "action": "refill",
+  "order": 12345
+}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-outline uppercase tracking-wider">Respon Sukses</p>
+                        <div class="bg-code-bg p-6 rounded-3xl text-sm font-mono text-green-300">
+{
+  "status": true,
+  "data": {
+    "refill_id": 98765
+  }
+}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Glossary Section -->
+            <section id="glossary" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined">description</span>
+                    </div>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight">Glosarium Status Pesanan</h2>
+                </div>
+                <div class="bg-white border border-surface-container-highest rounded-[32px] overflow-hidden shadow-sm">
+                    <table class="w-full text-left">
+                        <thead class="bg-surface-container-low border-b border-surface-container-highest">
+                            <tr>
+                                <th class="px-6 py-4 text-xs font-black text-outline uppercase tracking-widest">Status</th>
+                                <th class="px-6 py-4 text-xs font-black text-outline uppercase tracking-widest">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-container-highest text-sm font-medium">
+                            <tr>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-md text-[10px] font-black uppercase">Pending</span></td>
+                                <td class="px-6 py-4 text-outline">Pesanan sedang menunggu antrian di server pusat.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-[10px] font-black uppercase">Processing</span></td>
+                                <td class="px-6 py-4 text-outline">Pesanan sedang dikerjakan oleh sistem.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-[10px] font-black uppercase">Success</span></td>
+                                <td class="px-6 py-4 text-outline">Pesanan telah selesai dikirim 100%.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-orange-100 text-orange-700 rounded-md text-[10px] font-black uppercase">Partial</span></td>
+                                <td class="px-6 py-4 text-outline">Selesai sebagian. Sisa saldo untuk jumlah yang tidak terkirim telah dikembalikan.</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-red-100 text-red-700 rounded-md text-[10px] font-black uppercase">Error</span></td>
+                                <td class="px-6 py-4 text-outline">Terjadi kesalahan teknis. Saldo telah dikembalikan sepenuhnya.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Security Section -->
+            <section id="security" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined">security</span>
+                    </div>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight">Praktik Terbaik Keamanan</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-8 bg-white border border-surface-container-highest rounded-[32px] shadow-sm">
+                        <h4 class="font-bold text-on-surface mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-green-500">lock</span>
+                            Rahasiakan API Key
+                        </h4>
+                        <p class="text-sm text-outline leading-relaxed font-medium">
+                            API Key Anda adalah kunci akses ke saldo Anda. Jangan pernah membagikannya atau menyimpannya di kode frontend (JavaScript sisi klien). Selalu lakukan request dari server Anda sendiri.
+                        </p>
+                    </div>
+                    <div class="p-8 bg-white border border-surface-container-highest rounded-[32px] shadow-sm">
+                        <h4 class="font-bold text-on-surface mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-blue-500">terminal</span>
+                            Gunakan HTTPS
+                        </h4>
+                        <p class="text-sm text-outline leading-relaxed font-medium">
+                            Pastikan semua komunikasi antara server Anda dan API kami dilakukan melalui protokol HTTPS untuk mencegah serangan <span class="italic">Man-in-the-middle</span>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Code Examples -->
+            <section id="examples" class="scroll-mt-24">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
+                        <span class="material-symbols-outlined">code</span>
+                    </div>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight">Contoh Integrasi</h2>
+                </div>
+
+                <div class="bg-white rounded-[32px] border border-surface-container-highest overflow-hidden shadow-sm">
+                    <div class="flex border-b border-surface-container-highest bg-surface-container-low px-4">
+                        <button onclick="switchTab('php')" id="tab-php" class="px-6 py-4 text-xs font-black uppercase tracking-widest border-b-2 border-primary text-primary transition-all">PHP (cURL)</button>
+                        <button onclick="switchTab('python')" id="tab-python" class="px-6 py-4 text-xs font-black uppercase tracking-widest border-b-2 border-transparent text-outline hover:text-on-surface transition-all">Python</button>
+                    </div>
+
+                    <div id="content-php" class="tab-content active p-6 bg-code-bg">
+<pre class="text-sm text-blue-200 overflow-x-auto no-scrollbar"><code>&lt;?php
+$api_url = "http://localhost:8080/api/v1";
+$api_key = "YOUR_API_KEY";
+
+$post_data = array(
+    'api_key' => $api_key,
+    'action'  => 'order',
+    'service' => 1,
+    'target'  => 'username',
+    'quantity'=> 1000
+);
+
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_URL, $api_url);
+curl_setopt($ch, CURLOPT_POST, 1);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post_data));
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$response = curl_exec($ch);
+curl_close($ch);
+
+echo $response;
+?&gt;</code></pre>
+                    </div>
+
+                    <div id="content-python" class="tab-content p-6 bg-code-bg">
+<pre class="text-sm text-blue-200 overflow-x-auto no-scrollbar"><code>import requests
+
+api_url = "http://localhost:8080/api/v1"
+api_key = "YOUR_API_KEY"
+
+payload = {
+    "api_key": api_key,
+    "action": "order",
+    "service": 1,
+    "target": "username",
+    "quantity": 1000
+}
+
+response = requests.post(api_url, data=payload)
+print(response.json())</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error List -->
+            <section id="errors" class="scroll-mt-24">
+                <h3 class="text-lg font-black text-on-surface mb-6">Daftar Kode Kesalahan</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4 p-4 bg-red-50 rounded-2xl border border-red-100">
+                        <span class="w-10 h-10 bg-red-500 text-white rounded-xl flex items-center justify-center font-bold text-xs">401</span>
+                        <div>
+                            <p class="text-sm font-bold text-red-700">API Key Invalid</p>
+                            <p class="text-xs text-red-600/80">Kunci API yang Anda masukkan salah atau tidak aktif.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 p-4 bg-orange-50 rounded-2xl border border-orange-100">
+                        <span class="w-10 h-10 bg-orange-500 text-white rounded-xl flex items-center justify-center font-bold text-xs">400</span>
+                        <div>
+                            <p class="text-sm font-bold text-orange-700">Insufficient Balance</p>
+                            <p class="text-xs text-orange-600/80">Saldo Anda tidak cukup untuk menempatkan pesanan ini.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-200">
+                        <span class="w-10 h-10 bg-gray-500 text-white rounded-xl flex items-center justify-center font-bold text-xs">404</span>
+                        <div>
+                            <p class="text-sm font-bold text-gray-700">Order Not Found</p>
+                            <p class="text-xs text-gray-600/80">ID pesanan tidak ditemukan di sistem kami.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Footer Credit -->
+        <div class="text-center py-3 text-xs text-slate-400">
+            Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+        </div>
+    </main>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-black/40 z-40 hidden md:hidden" onclick="toggleMobileMenu()"></div>
+
+    <!-- Mobile Sidebar Drawer -->
+    <aside id="mobile-sidebar" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 md:hidden overflow-y-auto">
+        <div class="h-20 flex items-center px-8 border-b border-surface-container-highest">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold mr-3">PP</div>
+            <span class="font-black text-lg tracking-tight">API Docs</span>
+        </div>
+        <div class="py-6 px-4 space-y-1">
+            <p class="px-4 text-[10px] font-black uppercase text-outline tracking-widest mb-2">Pendahuluan</p>
+            <a href="#intro" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Informasi Umum</a>
+            <a href="#auth" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Autentikasi</a>
+            <a href="#limits" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Batasan Laju</a>
+
+            <p class="px-4 text-[10px] font-black uppercase text-outline tracking-widest mt-6 mb-2">Endpoint</p>
+            <a href="#balance" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Cek Saldo</a>
+            <a href="#services" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Daftar Layanan</a>
+            <a href="#order" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Buat Pesanan</a>
+            <a href="#status" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Cek Status</a>
+            <a href="#refill" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Refill (Isi Ulang)</a>
+
+            <p class="px-4 text-[10px] font-black uppercase text-outline tracking-widest mt-6 mb-2">Integrasi</p>
+            <a href="#glossary" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Glosarium Status</a>
+            <a href="#security" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Keamanan</a>
+            <a href="#examples" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Contoh Kode</a>
+            <a href="#errors" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-2 text-sm text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">Kode Kesalahan</a>
+
+            <div class="mt-10 pt-6 border-t border-surface-container-highest">
+                <a href="index.html" class="flex items-center gap-3 px-4 py-2 text-sm text-primary hover:bg-primary/5 rounded-xl font-bold transition-all">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Kembali ke Panel
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Footer Mobile -->
+    <footer class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t p-4 flex justify-center z-[100]">
+        <a href="index.html" class="text-xs font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">arrow_back</span> Kembali ke Dasbor
+        </a>
+    </footer>
+
+    <script>
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('mobile-sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function switchTab(lang) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('button[id^="tab-"]').forEach(el => {
+                el.classList.remove('border-primary', 'text-primary');
+                el.classList.add('border-transparent', 'text-outline');
+            });
+
+            document.getElementById('content-' + lang).classList.add('active');
+            document.getElementById('tab-' + lang).classList.add('border-primary', 'text-primary');
+            document.getElementById('tab-' + lang).classList.remove('border-transparent', 'text-outline');
+        }
+
+        function copyToClipboard(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            const msg = document.createElement('div');
+            msg.className = "fixed bottom-10 left-1/2 -translate-x-1/2 bg-on-surface text-white px-6 py-3 rounded-full text-xs font-bold shadow-2xl animate-bounce";
+            msg.textContent = "URL Berhasil Disalin!";
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 2000);
+        }
+    </script>
+
+</body>
+</html>

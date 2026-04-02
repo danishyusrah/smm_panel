@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Daftar - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Register Container -->
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden mt-8 mb-4">
+        <div class="p-8 md:p-10">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-surface-container-low text-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <span class="material-symbols-outlined text-3xl" data-icon="person_add">person_add</span>
+                </div>
+                <h1 class="text-2xl font-black tracking-tight text-on-surface">Buat Akun Baru</h1>
+                <p class="text-sm font-medium text-outline mt-2">Bergabung dengan panel premium kami hari ini</p>
+            </div>
+
+            <!-- Error Message Box (Hidden by default) -->
+            <div id="error-box" class="hidden mb-6 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-3">
+                <span class="material-symbols-outlined text-red-500 shrink-0" data-icon="error">error</span>
+                <span id="error-message">Terjadi kesalahan saat mendaftar.</span>
+            </div>
+
+            <!-- Success Message Box (Hidden by default) -->
+            <div id="success-box" class="hidden mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-3">
+                <span class="material-symbols-outlined text-green-500 shrink-0" data-icon="check_circle">check_circle</span>
+                <span id="success-message">Pendaftaran berhasil! Mengarahkan ke halaman login...</span>
+            </div>
+
+            <!-- Register Form -->
+            <form id="register-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2" for="name">Nama Lengkap</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="person">person</span>
+                        <input id="name" type="text" required placeholder="Nama lengkap Anda" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2" for="email">Alamat Email</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="mail">mail</span>
+                        <input id="email" type="email" required placeholder="email@example.com" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2" for="password">Kata Sandi</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="key">key</span>
+                        <input id="password" type="password" required placeholder="Min. 6 karakter" minlength="6" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-primary hover:bg-[#39566c] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2 mt-2">
+                    <span>Daftar Sekarang</span>
+                    <span class="material-symbols-outlined text-sm hidden" id="loading-spinner" data-icon="progress_activity">progress_activity</span>
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-sm font-medium text-outline">Sudah punya akun? <a href="login.html" class="text-primary font-bold hover:underline">Masuk</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Mencegah form reload halaman
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const errorBox = document.getElementById('error-box');
+            const errorMessage = document.getElementById('error-message');
+            const successBox = document.getElementById('success-box');
+
+            const submitBtn = document.getElementById('submit-btn');
+            const btnText = submitBtn.querySelector('span:not(.material-symbols-outlined)');
+            const spinner = document.getElementById('loading-spinner');
+
+            // Reset UI
+            errorBox.classList.add('hidden');
+            successBox.classList.add('hidden');
+
+            // Loading UI
+            submitBtn.disabled = true;
+            btnText.textContent = 'Memproses...';
+            spinner.classList.remove('hidden');
+            spinner.classList.add('animate-spin');
+
+            try {
+                // Tembak API Register Golang
+                const response = await fetch('http://localhost:8080/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Terjadi kesalahan saat mendaftar.');
+                }
+
+                // Jika sukses
+                successBox.classList.remove('hidden');
+                btnText.textContent = 'Berhasil!';
+                spinner.classList.remove('animate-spin');
+                spinner.textContent = 'check_circle';
+
+                // Arahkan ke halaman login.html setelah 2 detik
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            } catch (error) {
+                // Tampilkan pesan error
+                errorMessage.textContent = error.message;
+                errorBox.classList.remove('hidden');
+
+                // Kembalikan tombol ke semula
+                submitBtn.disabled = false;
+                btnText.textContent = 'Daftar Sekarang';
+                spinner.classList.add('hidden');
+                spinner.classList.remove('animate-spin');
+            }
+        });
+    </script>
+
+    <footer class="text-center py-4 text-xs text-slate-400">
+        Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+    </footer>
+
+</body>
+</html>

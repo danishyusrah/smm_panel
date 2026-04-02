@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Isi Saldo - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a", "secondary": "#586976"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm border-b border-surface-container-highest px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">PP</div>
+            <span class="font-black text-lg tracking-tight hidden sm:block">Pedia Panel</span>
+        </div>
+        <div class="flex items-center gap-4 sm:gap-6">
+            <a href="index.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
+            <a href="history.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
+            <a href="#" onclick="logout()" class="text-sm font-bold text-error hover:underline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-8">
+        <div class="mb-8">
+            <h1 class="text-2xl md:text-3xl font-black text-on-surface tracking-tight">Isi Saldo (Deposit)</h1>
+            <p class="text-sm font-medium text-outline mt-1">Pilih metode pembayaran dan masukkan nominal deposit Anda.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Form Column -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-3xl shadow-sm border border-surface-container-low p-6 md:p-8">
+
+                    <!-- Alert Boxes -->
+                    <div id="error-box" class="hidden mb-6 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-3">
+                        <span class="material-symbols-outlined text-red-500 shrink-0" data-icon="error">error</span>
+                        <span id="error-message">Terjadi kesalahan.</span>
+                    </div>
+
+                    <div id="success-box" class="hidden mb-6 bg-green-50 border border-green-200 text-green-700 px-6 py-5 rounded-2xl text-sm flex flex-col gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-green-500 shrink-0 text-2xl" data-icon="check_circle">check_circle</span>
+                            <div>
+                                <h3 class="font-bold text-lg mb-1">Permintaan Deposit Berhasil!</h3>
+                                <p class="font-medium opacity-90 mb-4" id="success-message">Silakan lakukan pembayaran sesuai instruksi.</p>
+
+                                <div class="bg-white/60 p-4 rounded-xl border border-green-200/50">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-green-800 mb-1">ID Transaksi / Merchant Ref</p>
+                                    <p class="text-lg font-black font-mono text-green-900" id="merchant-ref-display">DEP-000</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="deposit-form" class="space-y-6">
+                        <!-- Nominal -->
+                        <div>
+                            <label class="block text-sm font-bold text-on-surface mb-2" for="amount">Nominal Deposit (Rp)</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-outline">Rp</span>
+                                <input id="amount" type="number" required min="10000" step="1000" placeholder="50000" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                            </div>
+                            <p class="text-xs font-medium text-outline mt-2 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]" data-icon="info">info</span>
+                                Minimal deposit adalah Rp 10.000
+                            </p>
+                        </div>
+
+                        <!-- Metode Pembayaran -->
+                        <div>
+                            <label class="block text-sm font-bold text-on-surface mb-2" for="method">Metode Pembayaran</label>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                                <!-- Option 1: QRIS -->
+                                <label class="relative cursor-pointer">
+                                    <input type="radio" name="payment_method" value="QRIS" class="peer sr-only" required>
+                                    <div class="p-4 rounded-xl border-2 border-surface-container-highest bg-white hover:bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
+                                                <span class="material-symbols-outlined" data-icon="qr_code_scanner">qr_code_scanner</span>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-sm text-on-surface">QRIS (Otomatis)</h4>
+                                                <p class="text-xs font-medium text-outline mt-0.5">OVO, Gopay, Dana, dll</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="material-symbols-outlined absolute top-4 right-4 text-primary opacity-0 peer-checked:opacity-100 transition-opacity" data-icon="check_circle">check_circle</span>
+                                </label>
+
+                                <!-- Option 2: BCA Virtual Account -->
+                                <label class="relative cursor-pointer">
+                                    <input type="radio" name="payment_method" value="BCAVA" class="peer sr-only">
+                                    <div class="p-4 rounded-xl border-2 border-surface-container-highest bg-white hover:bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
+                                                <span class="material-symbols-outlined" data-icon="account_balance">account_balance</span>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-sm text-on-surface">BCA Virtual Account</h4>
+                                                <p class="text-xs font-medium text-outline mt-0.5">Cek mutasi otomatis</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span class="material-symbols-outlined absolute top-4 right-4 text-primary opacity-0 peer-checked:opacity-100 transition-opacity" data-icon="check_circle">check_circle</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submit-btn" class="w-full bg-primary hover:bg-[#39566c] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2 mt-6">
+                            <span class="material-symbols-outlined text-sm" data-icon="account_balance_wallet">account_balance_wallet</span>
+                            <span>Deposit Sekarang</span>
+                            <span class="material-symbols-outlined text-sm hidden animate-spin" id="loading-spinner" data-icon="progress_activity">progress_activity</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Information Column -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Panduan Box -->
+                <div class="bg-surface-container-low rounded-3xl p-6 border border-surface-container-highest">
+                    <h3 class="font-black text-on-surface text-lg mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary" data-icon="menu_book">menu_book</span>
+                        Cara Deposit
+                    </h3>
+
+                    <ol class="space-y-4 relative border-l-2 border-surface-container-highest ml-3 pl-5">
+                        <li class="relative">
+                            <div class="absolute w-6 h-6 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold -left-[33px] top-0 ring-4 ring-surface-container-low">1</div>
+                            <h4 class="text-sm font-bold text-on-surface">Masukkan Nominal</h4>
+                            <p class="text-xs font-medium text-outline mt-1">Ketik jumlah saldo yang ingin Anda isi. Pastikan tidak kurang dari batas minimal (Rp 10.000).</p>
+                        </li>
+                        <li class="relative">
+                            <div class="absolute w-6 h-6 bg-surface-container-highest text-secondary rounded-full flex items-center justify-center text-xs font-bold -left-[33px] top-0 ring-4 ring-surface-container-low">2</div>
+                            <h4 class="text-sm font-bold text-on-surface">Pilih Metode</h4>
+                            <p class="text-xs font-medium text-outline mt-1">Pilih metode pembayaran yang paling nyaman bagi Anda (contoh: QRIS agar bisa scan pakai e-wallet).</p>
+                        </li>
+                        <li class="relative">
+                            <div class="absolute w-6 h-6 bg-surface-container-highest text-secondary rounded-full flex items-center justify-center text-xs font-bold -left-[33px] top-0 ring-4 ring-surface-container-low">3</div>
+                            <h4 class="text-sm font-bold text-on-surface">Lakukan Pembayaran</h4>
+                            <p class="text-xs font-medium text-outline mt-1">Klik "Deposit Sekarang" dan ikuti instruksi pembayaran di layar selanjutnya.</p>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Bantuan Box -->
+                <div class="bg-white rounded-3xl shadow-sm border border-surface-container-low p-6 text-center">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center text-primary mx-auto mb-3">
+                        <span class="material-symbols-outlined" data-icon="support_agent">support_agent</span>
+                    </div>
+                    <h4 class="font-bold text-sm text-on-surface mb-1">Butuh Bantuan?</h4>
+                    <p class="text-xs font-medium text-outline mb-4">Saldo tidak masuk setelah transfer? Hubungi tim support kami.</p>
+                    <button class="text-xs font-bold text-primary hover:underline">Hubungi via WhatsApp</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Utilities
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user_role');
+            window.location.href = 'login.html';
+        }
+
+        // Cek Login Saat Halaman Dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('jwt_token');
+            if (!token) {
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Tampilkan Notifikasi Error
+        function showError(msg) {
+            document.getElementById('error-box').classList.remove('hidden');
+            document.getElementById('error-message').textContent = msg;
+            document.getElementById('success-box').classList.add('hidden');
+        }
+
+        // Tangani Submit Form
+        document.getElementById('deposit-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const amount = parseFloat(document.getElementById('amount').value);
+            const method = document.querySelector('input[name="payment_method"]:checked');
+            const token = localStorage.getItem('jwt_token');
+
+            if (!method) {
+                showError("Silakan pilih metode pembayaran terlebih dahulu.");
+                return;
+            }
+
+            if (amount < 10000) {
+                showError("Minimal deposit adalah Rp 10.000");
+                return;
+            }
+
+            // UI Loading state
+            const submitBtn = document.getElementById('submit-btn');
+            const btnText = submitBtn.querySelector('span:nth-child(2)');
+            const spinner = document.getElementById('loading-spinner');
+
+            submitBtn.disabled = true;
+            btnText.textContent = 'Memproses...';
+            spinner.classList.remove('hidden');
+            document.getElementById('error-box').classList.add('hidden');
+            document.getElementById('success-box').classList.add('hidden');
+
+            try {
+                // Tembak API Golang
+                const response = await fetch('http://localhost:8080/api/deposit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        amount: amount,
+                        method: method.value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) throw new Error(result.error || 'Gagal membuat permintaan deposit');
+
+                // Jika sukses
+                document.getElementById('success-box').classList.remove('hidden');
+                document.getElementById('merchant-ref-display').textContent = result.data.merchant_ref;
+
+                // Sembunyikan form agar user fokus pada instruksi pembayaran
+                document.getElementById('deposit-form').style.display = 'none';
+
+                // Opsional: Jika Anda sudah mengintegrasikan Tripay sepenuhnya di backend,
+                // Anda bisa mengarahkan user ke result.data.checkout_url
+                // window.location.href = result.data.checkout_url;
+
+            } catch (error) {
+                showError(error.message);
+
+                // Kembalikan UI tombol jika error
+                submitBtn.disabled = false;
+                btnText.textContent = 'Deposit Sekarang';
+                spinner.classList.add('hidden');
+            }
+        });
+    </script>
+
+    <div class="text-center py-3 text-xs text-slate-400">
+      Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+    </div>
+</body>
+</html>

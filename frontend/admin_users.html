@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Kelola Pengguna - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "admin-primary": "#1e293b",
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f8fafc", "on-surface": "#0f172a",
+              "outline": "#64748b", "success": "#10b981", "error": "#ef4444"
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Mobile Header Bar -->
+    <div class="md:hidden bg-admin-primary text-white flex items-center justify-between px-4 py-3 sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 bg-white text-admin-primary rounded-lg flex items-center justify-center font-black text-sm">AD</div>
+            <span class="font-bold text-sm">Admin Panel</span>
+        </div>
+        <button onclick="toggleAdminSidebar()" class="p-1.5 rounded-lg hover:bg-white/10">
+            <span class="material-symbols-outlined text-xl">menu</span>
+        </button>
+    </div>
+
+    <!-- Sidebar Admin -->
+    <aside id="admin-sidebar" class="w-full md:w-64 bg-admin-primary text-white flex-col shrink-0 hidden md:flex">
+        <div class="p-6 border-b border-white/10 flex items-center gap-3">
+            <div class="w-8 h-8 bg-white text-admin-primary rounded-lg flex items-center justify-center font-black">AD</div>
+            <span class="font-black tracking-tight text-xl">Admin Panel</span>
+        </div>
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="admin_index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">dashboard</span> Ringkasan
+            </a>
+            <a href="admin_users.html" class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-bold rounded-xl transition-all">
+                <span class="material-symbols-outlined">group</span> Kelola Pengguna
+            </a>
+            <a href="admin_orders.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">shopping_cart</span> Kelola Pesanan
+            </a>
+            <a href="admin_deposits.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">account_balance_wallet</span> Kelola Deposit
+            </a>
+            <a href="admin_tickets.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+                <span class="material-symbols-outlined">confirmation_number</span> Kelola Tiket
+            </a>
+            <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl font-medium transition-all mt-8 border-t border-white/10 pt-6">
+                <span class="material-symbols-outlined">arrow_back</span> Kembali ke Member
+            </a>
+        </nav>
+        <div class="p-6">
+            <button onclick="logout()" class="w-full py-3 bg-error/20 hover:bg-error/30 text-error rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-sm">logout</span> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+        <header class="mb-10">
+            <h1 class="text-3xl font-black text-on-surface tracking-tight">Kelola Pengguna</h1>
+            <p class="text-outline font-medium mt-1">Daftar semua pengguna terdaftar dan manajemen saldo.</p>
+        </header>
+
+        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-100">
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Nama & Email</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Role</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Saldo</th>
+                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body" class="divide-y divide-slate-100">
+                        <!-- Data User -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer Credit -->
+        <div class="text-center pt-8 pb-4 text-xs text-slate-400">
+            Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+        </div>
+    </main>
+
+    <!-- Modal Edit Saldo -->
+    <div id="modal-saldo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="p-8">
+                <h3 class="text-xl font-black text-on-surface mb-2">Tambah/Kurangi Saldo</h3>
+                <p class="text-sm font-medium text-outline mb-6">Masukkan jumlah saldo (gunakan tanda minus '-' untuk mengurangi).</p>
+
+                <input type="hidden" id="edit-user-id">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-on-surface mb-2">Jumlah Saldo (Rp)</label>
+                        <input type="number" id="edit-amount" placeholder="Contoh: 50000 atau -10000" class="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary outline-none transition-all">
+                    </div>
+                    <div class="flex gap-3 pt-4">
+                        <button onclick="closeModal()" class="flex-1 px-4 py-3 bg-slate-100 text-outline hover:bg-slate-200 rounded-xl font-bold text-sm transition-all">Batal</button>
+                        <button onclick="updateBalance()" class="flex-1 px-4 py-3 bg-primary text-white hover:bg-primary/90 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 transition-all">Simpan Perubahan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('admin-sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex');
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        async function fetchUsers() {
+            const token = localStorage.getItem('jwt_token');
+            const tbody = document.getElementById('user-table-body');
+            tbody.innerHTML = '<tr><td colspan="5" class="p-10 text-center font-bold text-outline">Memuat data pengguna...</td></tr>';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/admin/users', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                if(!response.ok) throw new Error(result.error);
+
+                tbody.innerHTML = '';
+                result.data.forEach(user => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 text-xs font-bold text-outline">#${user.id}</td>
+                        <td class="px-6 py-4">
+                            <p class="text-sm font-bold text-on-surface">${user.name}</p>
+                            <p class="text-xs text-outline font-medium">${user.email}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-md text-[10px] font-bold uppercase ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">${user.role}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm font-black text-primary">${formatRupiah(user.balance)}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="openModal(${user.id})" class="text-xs font-bold bg-slate-100 hover:bg-primary hover:text-white px-3 py-2 rounded-lg transition-all">Kelola Saldo</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-10 text-center font-bold text-error">Gagal: ${error.message}</td></tr>`;
+            }
+        }
+
+        function openModal(userId) {
+            document.getElementById('edit-user-id').value = userId;
+            document.getElementById('edit-amount').value = '';
+            document.getElementById('modal-saldo').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-saldo').classList.add('hidden');
+        }
+
+        async function updateBalance() {
+            const userId = document.getElementById('edit-user-id').value;
+            const amount = document.getElementById('edit-amount').value;
+            const token = localStorage.getItem('jwt_token');
+
+            if(!amount || isNaN(amount)) return alert("Masukkan jumlah yang valid!");
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/admin/users/${userId}/balance`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ amount: parseFloat(amount) })
+                });
+                const result = await response.json();
+                if(!response.ok) throw new Error(result.error);
+
+                alert("Saldo berhasil diperbarui!");
+                closeModal();
+                fetchUsers();
+            } catch (error) {
+                alert("Gagal: " + error.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('user_role') !== 'admin') return window.location.href = 'index.html';
+            fetchUsers();
+        });
+    </script>
+</body>
+</html>

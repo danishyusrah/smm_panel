@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Daftar Layanan - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a", "secondary": "#586976"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen bg-surface flex">
+
+    <!-- Sidebar (Desktop) -->
+    <aside class="hidden md:flex flex-col w-64 fixed inset-y-0 left-0 bg-white border-r border-surface-container-highest z-50">
+        <!-- Logo -->
+        <div class="h-20 flex items-center px-8 border-b border-surface-container-highest">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold mr-3">PP</div>
+            <span class="font-black text-lg tracking-tight">Pedia Panel</span>
+        </div>
+        <!-- Nav Links -->
+        <div class="flex-1 py-6 px-4 space-y-2 overflow-y-auto no-scrollbar">
+            <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">
+                <span class="material-symbols-outlined">home</span> Beranda
+            </a>
+            <a href="order.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">
+                <span class="material-symbols-outlined">add_circle</span> Pesanan Baru
+            </a>
+            <a href="history.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">
+                <span class="material-symbols-outlined">receipt_long</span> Riwayat
+            </a>
+            <a href="deposit.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all">
+                <span class="material-symbols-outlined">account_balance_wallet</span> Isi Saldo
+            </a>
+            <a href="services.html" class="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-xl font-bold shadow-md shadow-primary/20">
+                <span class="material-symbols-outlined">grid_view</span> Layanan
+            </a>
+            <a href="tickets.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-xl">confirmation_number</span>
+                <span>Tiket Bantuan</span>
+            </a>
+            <a href="api_docs.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-xl">code</span>
+                <span>API Docs</span>
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-surface-container-low rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-xl">settings</span>
+                <span>Pengaturan</span>
+            </a>
+        </div>
+        <!-- User Profile & Logout -->
+        <div class="p-4 border-t border-surface-container-highest">
+            <div class="flex items-center gap-3 px-4 py-3 mb-2">
+                <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+                <div class="flex-1 overflow-hidden">
+                    <p class="text-sm font-bold truncate">Member</p>
+                    <p class="text-xs text-outline font-medium truncate">Terverifikasi</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="flex items-center justify-center gap-2 px-4 py-2.5 w-full bg-red-50 text-error hover:bg-red-100 rounded-xl font-bold text-sm transition-all">
+                <span class="material-symbols-outlined text-[18px]">logout</span> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 pb-24 md:pb-0 w-full">
+        <!-- Header Atas -->
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-surface-container-highest sticky top-0 z-40 flex items-center justify-between px-6 md:px-8">
+            <div class="flex items-center gap-3 md:hidden">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">PP</div>
+                <h1 class="text-lg font-black tracking-tight">Pedia Panel</h1>
+            </div>
+            <h1 class="text-xl font-black hidden md:block">Daftar Layanan</h1>
+
+            <div class="flex items-center gap-4">
+                <button class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-outline hover:text-primary transition-colors relative">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+                </button>
+            </div>
+        </header>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight md:hidden">Daftar Layanan</h2>
+                    <p class="text-sm font-medium text-outline mt-1">Daftar layanan media sosial yang tersedia secara real-time dari server.</p>
+                </div>
+                <button onclick="fetchServicesFromGolang()" class="flex items-center justify-center gap-2 bg-white border border-surface-container-highest hover:bg-surface-container-low px-4 py-2.5 rounded-xl text-sm font-bold text-on-surface shadow-sm transition-all w-full md:w-auto">
+                    <span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>
+                    Segarkan Data
+                </button>
+            </div>
+
+            <!-- Tabel Layanan -->
+            <div class="bg-white rounded-3xl shadow-sm border border-surface-container-low overflow-hidden">
+
+                <!-- Header Kolom (Hanya terlihat di Desktop) -->
+                <div class="hidden md:grid grid-cols-12 gap-4 px-8 py-4 bg-surface-container-low border-b border-surface-container-highest">
+                    <div class="col-span-1 text-center"><span class="text-xs font-bold text-outline uppercase tracking-wider">ID</span></div>
+                    <div class="col-span-5"><span class="text-xs font-bold text-outline uppercase tracking-wider">Layanan Media Sosial</span></div>
+                    <div class="col-span-2"><span class="text-xs font-bold text-outline uppercase tracking-wider">Harga per 1000</span></div>
+                    <div class="col-span-2"><span class="text-xs font-bold text-outline uppercase tracking-wider">Batas Pesanan</span></div>
+                    <div class="col-span-2 text-right"><span class="text-xs font-bold text-outline uppercase tracking-wider">Aksi</span></div>
+                </div>
+
+                <!-- Kontainer Data Realtime -->
+                <div id="services-container" class="divide-y divide-surface-container-highest">
+                    <!-- Data dari Golang akan dirender di sini melalui Javascript -->
+                </div>
+            </div>
+        </div>
+        <!-- Footer Credit -->
+        <div class="text-center py-3 text-xs text-slate-400 pb-28 md:pb-4">
+          Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile) — 6 item scrollable -->
+    <nav class="fixed bottom-0 left-0 w-full z-50 flex overflow-x-auto no-scrollbar items-center md:hidden bg-white/95 backdrop-blur-lg shadow-[0_-4px_20px_rgba(0,0,0,0.08)] border-t border-surface-container-highest">
+        <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-outline hover:text-primary tap-highlight-none transition-all duration-200 shrink-0" href="index.html">
+            <span class="material-symbols-outlined text-[22px]">home</span>
+            <span class="font-sans text-[10px] font-semibold mt-0.5">Beranda</span>
+        </a>
+        <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-outline hover:text-primary tap-highlight-none transition-all duration-200 shrink-0" href="order.html">
+            <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+            <span class="font-sans text-[10px] font-semibold mt-0.5">Pesan</span>
+        </a>
+        <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-primary tap-highlight-none transition-all duration-200 shrink-0" href="services.html">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0,'opsz' 24">grid_view</span>
+            <span class="font-sans text-[10px] font-bold mt-0.5">Layanan</span>
+        </a>
+        <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-outline hover:text-primary tap-highlight-none transition-all duration-200 shrink-0" href="deposit.html">
+            <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+            <span class="font-sans text-[10px] font-semibold mt-0.5">Deposit</span>
+        </a>
+        <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-outline hover:text-primary tap-highlight-none transition-all duration-200 shrink-0" href="history.html">
+            <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+            <span class="font-sans text-[10px] font-semibold mt-0.5">Riwayat</span>
+        </a>
+        <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-outline hover:text-primary tap-highlight-none transition-all duration-200 shrink-0" href="tickets.html">
+            <span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+            <span class="font-sans text-[10px] font-semibold mt-0.5">Tiket</span>
+        </a>
+    </nav>
+
+    <script>
+        // Fungsi untuk memformat angka menjadi format Rupiah baku
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(angka);
+        }
+
+        // Fungsi untuk memformat angka biasa (seperti 10000 menjadi 10.000)
+        function formatAngka(angka) {
+            return new Intl.NumberFormat('id-ID').format(angka);
+        }
+
+        // Fungsi untuk mendapatkan icon berdasarkan nama kategori
+        function getCategoryIcon(categoryName) {
+            const name = categoryName.toLowerCase();
+            if (name.includes("instagram") || name.includes("ig")) return "photo_camera";
+            if (name.includes("tiktok")) return "music_note";
+            if (name.includes("youtube") || name.includes("yt")) return "play_circle";
+            if (name.includes("twitter") || name.includes("x")) return "chat";
+            if (name.includes("facebook") || name.includes("fb")) return "thumb_up";
+            return "public"; // Icon default
+        }
+
+        // Fungsi nyata untuk mengarahkan pengguna ke halaman Order setelah mengklik "Pesan Sekarang"
+        function pesanLayanan(serviceId) {
+            localStorage.setItem('selected_service_id', serviceId);
+            window.location.href = 'order.html';
+        }
+
+        // Fungsi Log Out Nyata
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user_role');
+            localStorage.removeItem('selected_service_id');
+            window.location.href = 'login.html';
+        }
+
+        // Fungsi Inti: Mengambil Data dari API Golang
+        async function fetchServicesFromGolang() {
+            const container = document.getElementById('services-container');
+
+            try {
+                // Tampilkan status Loading yang rapi
+                container.innerHTML = `
+                    <div class="p-16 text-center flex flex-col items-center justify-center">
+                        <span class="material-symbols-outlined animate-spin text-4xl text-primary mb-4" data-icon="progress_activity">progress_activity</span>
+                        <h3 class="text-lg font-black text-on-surface mb-1">Menyinkronkan Data</h3>
+                        <p class="text-sm font-medium text-outline">Sedang memuat layanan terbaru dari server...</p>
+                    </div>`;
+
+                const token = localStorage.getItem('jwt_token');
+
+                // Jika belum login, cegah akses
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Melakukan request ke Backend Golang
+                const response = await fetch('http://localhost:8080/api/services', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Gagal memuat data layanan.");
+                }
+
+                const services = result.data;
+                container.innerHTML = ''; // Kosongkan tampilan loading
+
+                // Jika data kosong
+                if (!services || services.length === 0) {
+                    container.innerHTML = `
+                        <div class="p-16 text-center">
+                            <div class="w-20 h-20 bg-surface-container-low rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-outline text-4xl" data-icon="inbox">inbox</span>
+                            </div>
+                            <h3 class="text-lg font-black text-on-surface mb-1">Belum Ada Layanan</h3>
+                            <p class="text-sm font-medium text-outline">Admin belum menyinkronkan layanan dari pusat. Silakan hubungi admin.</p>
+                        </div>`;
+                    return;
+                }
+
+                // Merender Data Nyata ke Tabel HTML
+                services.forEach(service => {
+                    const categoryName = service.category ? service.category.name : "Kategori Lainnya";
+                    const iconName = getCategoryIcon(categoryName);
+
+                    const rowHtml = `
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 px-6 md:px-8 py-5 items-center hover:bg-surface-container-low transition-colors group">
+
+                            <!-- Kolom ID -->
+                            <div class="col-span-1 hidden md:flex justify-center">
+                                <span class="text-xs font-bold text-outline">#${service.id}</span>
+                            </div>
+
+                            <!-- Kolom Nama Layanan -->
+                            <div class="col-span-11 md:col-span-5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-white border border-surface-container-highest flex items-center justify-center text-primary shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                                        <span class="material-symbols-outlined text-[22px]">${iconName}</span>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-bold text-sm text-on-surface leading-snug">${service.name}</h5>
+                                        <p class="text-xs text-outline font-medium mt-1 bg-surface-container-highest inline-block px-2 py-0.5 rounded-md">${categoryName}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Kolom Harga -->
+                            <div class="col-span-2 flex items-center justify-between md:block mt-2 md:mt-0 bg-surface-container-low md:bg-transparent p-3 md:p-0 rounded-xl">
+                                <span class="md:hidden text-xs font-bold uppercase text-outline">Harga per 1000</span>
+                                <span class="text-sm font-black text-secondary">${formatRupiah(service.price)}</span>
+                            </div>
+
+                            <!-- Kolom Batasan (Min/Max) -->
+                            <div class="col-span-2 flex items-center justify-between md:block mb-2 md:mb-0 bg-surface-container-low md:bg-transparent p-3 md:p-0 rounded-xl">
+                                <span class="md:hidden text-xs font-bold uppercase text-outline">Batas Pemesanan</span>
+                                <span class="text-xs font-bold text-on-surface">
+                                    ${formatAngka(service.min)} - ${formatAngka(service.max)}
+                                </span>
+                            </div>
+
+                            <!-- Kolom Aksi -->
+                            <div class="col-span-2 text-right">
+                                <button onclick="pesanLayanan(${service.id})" class="bg-primary hover:bg-[#39566c] text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20 inline-flex items-center gap-1.5 w-full md:w-auto justify-center active:scale-95">
+                                    <span class="material-symbols-outlined text-[16px]">shopping_cart_checkout</span>
+                                    Pesan
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += rowHtml;
+                });
+
+            } catch (error) {
+                console.error("Kesalahan:", error);
+                container.innerHTML = `
+                    <div class="p-16 text-center">
+                        <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                            <span class="material-symbols-outlined text-red-500 text-3xl" data-icon="error">error</span>
+                        </div>
+                        <h3 class="text-lg font-black text-on-surface mb-1">Terjadi Kesalahan</h3>
+                        <p class="text-sm font-bold text-red-600">${error.message}</p>
+                    </div>`;
+            }
+        }
+
+        // Panggil otomatis saat halaman selesai diload
+        document.addEventListener('DOMContentLoaded', fetchServicesFromGolang);
+    </script>
+</body>
+</html>

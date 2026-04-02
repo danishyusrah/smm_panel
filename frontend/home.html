@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Pedia Panel - Solusi SMM Panel Terpercaya Indonesia</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "outline": "#737c7f", "secondary": "#586976"
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(135deg, #456278 0%, #2b3436 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #mobile-menu {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-white/80 backdrop-blur-lg border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-black shadow-lg shadow-primary/20">PP</div>
+                <span class="font-black text-xl tracking-tight">Pedia Panel</span>
+            </div>
+
+            <!-- Desktop Nav Links -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#fitur" class="text-sm font-bold text-outline hover:text-primary transition-colors">Fitur</a>
+                <a href="#layanan" class="text-sm font-bold text-outline hover:text-primary transition-colors">Layanan</a>
+                <a href="#kontak" class="text-sm font-bold text-outline hover:text-primary transition-colors">Bantuan</a>
+            </div>
+
+            <!-- Desktop CTA Buttons -->
+            <div class="hidden md:flex items-center gap-3">
+                <a href="login.html" class="px-5 py-2.5 text-sm font-bold text-primary hover:bg-primary/5 rounded-xl transition-all">Masuk</a>
+                <a href="register.html" class="px-6 py-2.5 text-sm font-bold bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">Daftar Sekarang</a>
+            </div>
+
+            <!-- Hamburger Button (Mobile Only) -->
+            <button id="hamburger-btn" class="md:hidden flex items-center justify-center w-10 h-10 rounded-xl hover:bg-slate-100 transition-colors" aria-label="Buka menu navigasi">
+                <span class="material-symbols-outlined text-on-surface" id="hamburger-icon">menu</span>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white/95 backdrop-blur-lg">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-1">
+                <a href="#fitur" class="text-sm font-bold text-outline hover:text-primary transition-colors py-2.5 px-3 rounded-xl hover:bg-slate-50">Fitur</a>
+                <a href="#layanan" class="text-sm font-bold text-outline hover:text-primary transition-colors py-2.5 px-3 rounded-xl hover:bg-slate-50">Layanan</a>
+                <a href="#kontak" class="text-sm font-bold text-outline hover:text-primary transition-colors py-2.5 px-3 rounded-xl hover:bg-slate-50">Bantuan</a>
+                <div class="border-t border-slate-100 pt-3 mt-2 flex flex-col gap-2">
+                    <a href="login.html" class="py-2.5 text-sm font-bold text-primary hover:bg-primary/5 rounded-xl transition-all text-center">Masuk</a>
+                    <a href="register.html" class="py-2.5 text-sm font-bold bg-primary text-white rounded-xl shadow-lg shadow-primary/20 transition-all text-center">Daftar Sekarang</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-40 pb-20 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-xs font-black uppercase tracking-widest mb-8">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                SMM Panel #1 di Indonesia
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-[1.1]">
+                Tingkatkan Kehadiran <br> Digital Anda <span class="gradient-text">Secara Instan.</span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-lg text-outline font-medium mb-10 leading-relaxed">
+                Platform SMM terbaik dengan layanan terlengkap untuk Instagram, TikTok, YouTube, dan lainnya. Murah, cepat, dan otomatis 24 jam.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="register.html" class="w-full sm:w-auto px-10 py-4 bg-primary text-white rounded-2xl font-black shadow-xl shadow-primary/30 hover:shadow-2xl hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                    Mulai Sekarang <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+                <a href="services.html" class="w-full sm:w-auto px-10 py-4 bg-white border border-slate-200 text-on-surface rounded-2xl font-black hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                    Lihat Harga Layanan
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-20 bg-white border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-10">
+            <div class="text-center">
+                <h3 class="text-4xl font-black text-primary mb-1">50k+</h3>
+                <p class="text-sm font-bold text-outline">Pesanan Selesai</p>
+            </div>
+            <div class="text-center">
+                <h3 class="text-4xl font-black text-primary mb-1">10k+</h3>
+                <p class="text-sm font-bold text-outline">Pengguna Aktif</p>
+            </div>
+            <div class="text-center">
+                <h3 class="text-4xl font-black text-primary mb-1">2k+</h3>
+                <p class="text-sm font-bold text-outline">Pilihan Layanan</p>
+            </div>
+            <div class="text-center">
+                <h3 class="text-4xl font-black text-primary mb-1">24/7</h3>
+                <p class="text-sm font-bold text-outline">Dukungan Online</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="fitur" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-3xl font-black mb-4">Mengapa Memilih Kami?</h2>
+                <p class="text-outline font-medium">Kami memberikan kualitas terbaik dengan harga yang paling kompetitif.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white p-10 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">bolt</span>
+                    </div>
+                    <h4 class="text-xl font-black mb-3">Proses Instan</h4>
+                    <p class="text-sm text-outline font-medium leading-relaxed">Sistem otomatis kami memastikan pesanan Anda diproses dalam hitungan detik setelah pembayaran.</p>
+                </div>
+                <!-- Feature 2 -->
+                <div class="bg-white p-10 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">verified_user</span>
+                    </div>
+                    <h4 class="text-xl font-black mb-3">Garansi Layanan</h4>
+                    <p class="text-sm text-outline font-medium leading-relaxed">Tersedia fitur refill (isi ulang) untuk layanan bergaransi jika terjadi penurunan (drop).</p>
+                </div>
+                <!-- Feature 3 -->
+                <div class="bg-white p-10 rounded-[40px] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+                    <div class="w-14 h-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">payments</span>
+                    </div>
+                    <h4 class="text-xl font-black mb-3">Pembayaran Mudah</h4>
+                    <p class="text-sm text-outline font-medium leading-relaxed">Deposit otomatis lewat QRIS, E-Wallet, dan Virtual Account Bank ternama di Indonesia.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="pb-32 px-6">
+        <div class="max-w-5xl mx-auto bg-primary rounded-[50px] p-12 md:p-20 text-center text-white relative overflow-hidden shadow-2xl">
+            <div class="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-black/10 rounded-full blur-3xl"></div>
+
+            <h2 class="text-3xl md:text-5xl font-black mb-6 relative z-10">Siap Melejitkan Akun Anda?</h2>
+            <p class="text-white/80 font-medium mb-10 relative z-10 max-w-xl mx-auto">Daftar sekarang dan dapatkan akses ke ribuan layanan media sosial dengan harga member termurah.</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
+                <a href="register.html" class="w-full sm:w-auto px-12 py-4 bg-white text-primary rounded-2xl font-black shadow-lg hover:scale-105 transition-all">Daftar Gratis</a>
+                <a href="login.html" class="w-full sm:w-auto px-12 py-4 bg-primary border border-white/20 text-white rounded-2xl font-black hover:bg-white/10 transition-all">Masuk Akun</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">PP</div>
+                <span class="font-black text-lg tracking-tight">Pedia Panel</span>
+            </div>
+            <div class="text-xs font-bold text-outline uppercase tracking-widest">
+                &copy; 2026 Pedia Panel. All Rights Reserved.
+            </div>
+            <div class="flex gap-6">
+                <a href="#" class="text-outline hover:text-primary transition-colors font-bold text-sm">Ketentuan Layanan</a>
+                <a href="#" class="text-outline hover:text-primary transition-colors font-bold text-sm">Kebijakan Privasi</a>
+            </div>
+        </div>
+        <div class="text-center py-4 text-xs text-slate-400">
+            Made with <span class="text-red-400">&#10084;</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+        </div>
+    </footer>
+
+    <script>
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const hamburgerIcon = document.getElementById('hamburger-icon');
+
+        // Toggle mobile menu on hamburger click
+        hamburgerBtn.addEventListener('click', function () {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            hamburgerIcon.textContent = isHidden ? 'menu' : 'close';
+        });
+
+        // Close mobile menu when any nav link inside it is clicked
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                mobileMenu.classList.add('hidden');
+                hamburgerIcon.textContent = 'menu';
+            });
+        });
+
+        // Close mobile menu on window resize to md breakpoint
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 768) {
+                mobileMenu.classList.add('hidden');
+                hamburgerIcon.textContent = 'menu';
+            }
+        });
+    </script>
+
+</body>
+</html>

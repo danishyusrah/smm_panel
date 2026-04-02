@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Masuk - Pedia Panel</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#456278", "on-primary": "#ffffff",
+              "surface": "#f7fafb", "on-surface": "#2b3436",
+              "surface-container-low": "#eff4f6", "surface-container-highest": "#dbe4e6",
+              "outline": "#737c7f", "error": "#ba1a1a"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafb; color: #2b3436; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Login Container -->
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="p-8 md:p-10">
+            <!-- Header -->
+            <div class="text-center mb-10">
+                <div class="w-16 h-16 bg-surface-container-low text-primary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                    <span class="material-symbols-outlined text-3xl" data-icon="lock">lock</span>
+                </div>
+                <h1 class="text-2xl font-black tracking-tight text-on-surface">Selamat Datang</h1>
+                <p class="text-sm font-medium text-outline mt-2">Masuk ke akun premium panel kamu</p>
+            </div>
+
+            <!-- Error Message Box (Hidden by default) -->
+            <div id="error-box" class="hidden mb-6 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-3">
+                <span class="material-symbols-outlined text-red-500" data-icon="error">error</span>
+                <span id="error-message">Email atau kata sandi salah.</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-on-surface mb-2" for="email">Alamat Email</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="mail">mail</span>
+                        <input id="email" type="email" required placeholder="email@example.com" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-sm font-bold text-on-surface" for="password">Kata Sandi</label>
+                        <a href="#" class="text-xs font-bold text-primary hover:underline">Lupa kata sandi?</a>
+                    </div>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="key">key</span>
+                        <input id="password" type="password" required placeholder="Kata sandi" class="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl text-sm focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all" />
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-primary hover:bg-[#39566c] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-primary/20 transition-all flex justify-center items-center gap-2">
+                    <span>Masuk</span>
+                    <span class="material-symbols-outlined text-sm hidden" id="loading-spinner" data-icon="progress_activity">progress_activity</span>
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <p class="text-sm font-medium text-outline">Belum punya akun? <a href="register.html" class="text-primary font-bold hover:underline">Daftar sekarang</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Mencegah form reload halaman
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const errorBox = document.getElementById('error-box');
+            const errorMessage = document.getElementById('error-message');
+            const submitBtn = document.getElementById('submit-btn');
+            const btnText = submitBtn.querySelector('span:not(.material-symbols-outlined)');
+            const spinner = document.getElementById('loading-spinner');
+
+            // Reset error UI
+            errorBox.classList.add('hidden');
+
+            // Loading UI
+            submitBtn.disabled = true;
+            btnText.textContent = 'Sedang masuk...';
+            spinner.classList.remove('hidden');
+            spinner.classList.add('animate-spin');
+
+            try {
+                // Tembak API Login Golang
+                const response = await fetch('http://localhost:8080/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Terjadi kesalahan saat login.');
+                }
+
+                // Jika sukses, simpan token ke LocalStorage
+                localStorage.setItem('jwt_token', result.token);
+                localStorage.setItem('user_role', result.role);
+
+                // Ubah tombol jadi sukses
+                btnText.textContent = 'Berhasil! Mengalihkan...';
+                spinner.classList.remove('animate-spin');
+                spinner.textContent = 'check_circle';
+
+                // Arahkan ke halaman index.html setelah 1 detik
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+
+            } catch (error) {
+                // Tampilkan pesan error
+                errorMessage.textContent = error.message;
+                errorBox.classList.remove('hidden');
+
+                // Kembalikan tombol ke semula
+                submitBtn.disabled = false;
+                btnText.textContent = 'Masuk';
+                spinner.classList.add('hidden');
+                spinner.classList.remove('animate-spin');
+            }
+        });
+    </script>
+
+    <footer class="text-center py-4 text-xs text-slate-400">
+      Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+    </footer>
+
+</body>
+</html>
