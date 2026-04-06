@@ -94,8 +94,10 @@
                 const chatContainer = document.getElementById('chat-container');
                 chatContainer.innerHTML = '';
 
-                ticket.messages.forEach(msg => {
-                    const isAdmin = msg.user.role === 'admin';
+                // FIX: Menggunakan ticket.replies karena JSON sudah menyesuaikan model Golang yang baru
+                const replies = ticket.replies || [];
+                replies.forEach(msg => {
+                    const isAdmin = msg.user && msg.user.role === 'admin';
                     const msgHtml = `
                         <div class="flex ${!isAdmin ? 'justify-end' : 'justify-start'}">
                             <div class="max-w-[85%] md:max-w-[70%]">

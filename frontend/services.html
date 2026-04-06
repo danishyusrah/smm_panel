@@ -110,15 +110,23 @@
         </header>
 
         <div class="p-4 md:p-8 max-w-6xl mx-auto">
-            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-black text-on-surface tracking-tight md:hidden">Daftar Layanan</h2>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight hidden md:block">Daftar Layanan</h2>
                     <p class="text-sm font-medium text-outline mt-1">Daftar layanan media sosial yang tersedia secara real-time dari server.</p>
                 </div>
-                <button onclick="fetchServicesFromGolang()" class="flex items-center justify-center gap-2 bg-white border border-surface-container-highest hover:bg-surface-container-low px-4 py-2.5 rounded-xl text-sm font-bold text-on-surface shadow-sm transition-all w-full md:w-auto">
-                    <span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>
-                    Segarkan Data
-                </button>
+                <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <select id="category-filter" onchange="filterCategory()" class="w-full pl-4 pr-10 py-2.5 bg-white border border-surface-container-highest rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary outline-none appearance-none transition-all cursor-pointer shadow-sm">
+                            <option value="">Semua Kategori</option>
+                        </select>
+                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none">expand_more</span>
+                    </div>
+                    <button onclick="fetchServicesFromGolang()" class="flex items-center justify-center gap-2 bg-white border border-surface-container-highest hover:bg-surface-container-low px-4 py-2.5 rounded-xl text-sm font-bold text-on-surface shadow-sm transition-all w-full sm:w-auto">
+                        <span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>
+                        Segarkan
+                    </button>
+                </div>
             </div>
 
             <!-- Tabel Layanan -->
@@ -138,6 +146,18 @@
                     <!-- Data dari Golang akan dirender di sini melalui Javascript -->
                 </div>
             </div>
+
+            <!-- Pagination Controls -->
+            <div id="pagination-controls" class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 hidden">
+                <p class="text-sm font-medium text-outline">
+                    Menampilkan halaman <span id="current-page-text" class="font-bold text-on-surface">1</span> dari <span id="total-page-text" class="font-bold text-on-surface">1</span>
+                    (<span id="total-data-text">0</span> total layanan)
+                </p>
+                <div class="flex items-center gap-2">
+                    <button id="btn-prev" onclick="changePage(-1)" class="px-4 py-2 bg-white border border-surface-container-highest rounded-xl text-sm font-bold hover:bg-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed transition-all">Sebelumnya</button>
+                    <button id="btn-next" onclick="changePage(1)" class="px-4 py-2 bg-white border border-surface-container-highest rounded-xl text-sm font-bold hover:bg-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed transition-all">Selanjutnya</button>
+                </div>
+            </div>
         </div>
         <!-- Footer Credit -->
         <div class="text-center py-3 text-xs text-slate-400 pb-28 md:pb-4">
@@ -145,7 +165,7 @@
         </div>
     </main>
 
-    <!-- BottomNavBar (Mobile) — 6 item scrollable -->
+    <!-- BottomNavBar (Mobile) -->
     <nav class="fixed bottom-0 left-0 w-full z-50 flex overflow-x-auto no-scrollbar items-center md:hidden bg-white/95 backdrop-blur-lg shadow-[0_-4px_20px_rgba(0,0,0,0.08)] border-t border-surface-container-highest">
         <a class="flex flex-col items-center justify-center min-w-[60px] py-2.5 px-2 text-outline hover:text-primary tap-highlight-none transition-all duration-200 shrink-0" href="index.html">
             <span class="material-symbols-outlined text-[22px]">home</span>
@@ -174,68 +194,77 @@
     </nav>
 
     <script>
-        // Fungsi untuk memformat angka menjadi format Rupiah baku
         function formatRupiah(angka) {
             return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
-                minimumFractionDigits: 0
+                style: 'currency', currency: 'IDR', minimumFractionDigits: 0
             }).format(angka);
         }
 
-        // Fungsi untuk memformat angka biasa (seperti 10000 menjadi 10.000)
         function formatAngka(angka) {
             return new Intl.NumberFormat('id-ID').format(angka);
         }
 
-        // Fungsi untuk mendapatkan icon berdasarkan nama kategori
         function getCategoryIcon(categoryName) {
+            if (!categoryName) return "public";
             const name = categoryName.toLowerCase();
             if (name.includes("instagram") || name.includes("ig")) return "photo_camera";
             if (name.includes("tiktok")) return "music_note";
             if (name.includes("youtube") || name.includes("yt")) return "play_circle";
             if (name.includes("twitter") || name.includes("x")) return "chat";
             if (name.includes("facebook") || name.includes("fb")) return "thumb_up";
-            return "public"; // Icon default
+            return "public";
         }
 
-        // Fungsi nyata untuk mengarahkan pengguna ke halaman Order setelah mengklik "Pesan Sekarang"
         function pesanLayanan(serviceId) {
             localStorage.setItem('selected_service_id', serviceId);
             window.location.href = 'order.html';
         }
 
-        // Fungsi Log Out Nyata
         function logout() {
-            localStorage.removeItem('jwt_token');
-            localStorage.removeItem('user_role');
-            localStorage.removeItem('selected_service_id');
+            localStorage.clear();
             window.location.href = 'login.html';
         }
 
-        // Fungsi Inti: Mengambil Data dari API Golang
+        let currentPage = 1;
+        let currentCategory = '';
+        let isCategoryLoaded = false; // Mencegah load dropdown kategori berulang kali
+
+        function filterCategory() {
+            currentCategory = document.getElementById('category-filter').value;
+            currentPage = 1; // Reset ke halaman 1 saat filter berubah
+            fetchServicesFromGolang();
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            fetchServicesFromGolang();
+        }
+
         async function fetchServicesFromGolang() {
             const container = document.getElementById('services-container');
 
             try {
-                // Tampilkan status Loading yang rapi
                 container.innerHTML = `
                     <div class="p-16 text-center flex flex-col items-center justify-center">
                         <span class="material-symbols-outlined animate-spin text-4xl text-primary mb-4" data-icon="progress_activity">progress_activity</span>
-                        <h3 class="text-lg font-black text-on-surface mb-1">Menyinkronkan Data</h3>
-                        <p class="text-sm font-medium text-outline">Sedang memuat layanan terbaru dari server...</p>
+                        <h3 class="text-lg font-black text-on-surface mb-1">Memuat Data</h3>
+                        <p class="text-sm font-medium text-outline">Sedang mengambil data dari server...</p>
                     </div>`;
 
                 const token = localStorage.getItem('jwt_token');
 
-                // Jika belum login, cegah akses
                 if (!token) {
                     window.location.href = 'login.html';
                     return;
                 }
 
-                // Melakukan request ke Backend Golang
-                const response = await fetch('http://localhost:8080/api/services', {
+                // Gunakan parameter page dan limit dinamis, serta filter kategori jika ada
+                let url = `http://localhost:8080/api/services?page=${currentPage}&limit=50`;
+                if (currentCategory) {
+                    url += `&category=${encodeURIComponent(currentCategory)}`;
+                }
+
+                const response = await fetch(url, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -250,9 +279,26 @@
                 }
 
                 const services = result.data;
-                container.innerHTML = ''; // Kosongkan tampilan loading
+                const meta = result.meta;
 
-                // Jika data kosong
+                // Update Pagination Controls UI
+                if (meta) {
+                    document.getElementById('pagination-controls').classList.remove('hidden');
+                    document.getElementById('current-page-text').textContent = meta.page;
+                    document.getElementById('total-page-text').textContent = meta.total_pages;
+                    document.getElementById('total-data-text').textContent = meta.total;
+
+                    document.getElementById('btn-prev').disabled = meta.page <= 1;
+                    document.getElementById('btn-next').disabled = meta.page >= meta.total_pages;
+                }
+
+                // Trik: Mengisi dropdown kategori saat pertama load
+                // (Mengambil semua kategori unik dari API sekali saja)
+                if (!isCategoryLoaded && meta && meta.total > 0) {
+                    populateCategoryDropdown(token);
+                    isCategoryLoaded = true;
+                }
+
                 if (!services || services.length === 0) {
                     container.innerHTML = `
                         <div class="p-16 text-center">
@@ -265,14 +311,16 @@
                     return;
                 }
 
-                // Merender Data Nyata ke Tabel HTML
+                // PERBAIKAN PERFORMA: Gunakan string concate alih-alih merubah innerHTML dalam perulangan
+                let htmlContent = '';
+
                 services.forEach(service => {
-                    const categoryName = service.category ? service.category.name : "Kategori Lainnya";
+                    // PERBAIKAN ERROR: Dari backend, 'category' adalah string, bukan object. Gunakan service.category langsung
+                    const categoryName = service.category || "Kategori Lainnya";
                     const iconName = getCategoryIcon(categoryName);
 
-                    const rowHtml = `
+                    htmlContent += `
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 px-6 md:px-8 py-5 items-center hover:bg-surface-container-low transition-colors group">
-
                             <!-- Kolom ID -->
                             <div class="col-span-1 hidden md:flex justify-center">
                                 <span class="text-xs font-bold text-outline">#${service.id}</span>
@@ -314,8 +362,10 @@
                             </div>
                         </div>
                     `;
-                    container.innerHTML += rowHtml;
                 });
+
+                // Assign ke DOM HANYA SEKALI setelah loop selesai
+                container.innerHTML = htmlContent;
 
             } catch (error) {
                 console.error("Kesalahan:", error);
@@ -330,7 +380,32 @@
             }
         }
 
-        // Panggil otomatis saat halaman selesai diload
+        async function populateCategoryDropdown(token) {
+            // Load 5000 data agar mendapatkan seluruh referensi nama kategori unik untuk dropdown filter
+            try {
+                const response = await fetch('http://localhost:8080/api/services?limit=5000', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                if(result.data) {
+                    const uniqueCategories = [...new Set(result.data.map(s => s.category || "Kategori Lainnya"))].sort();
+                    const select = document.getElementById('category-filter');
+
+                    const currentVal = select.value;
+                    select.innerHTML = '<option value="">Semua Kategori</option>';
+                    uniqueCategories.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat;
+                        option.textContent = cat;
+                        if (cat === currentVal) option.selected = true;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (e) {
+                console.error("Gagal memuat filter kategori", e);
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', fetchServicesFromGolang);
     </script>
 </body>

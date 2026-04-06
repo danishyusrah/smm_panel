@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Kelola Deposit - Pedia Panel</title>
+    <title>Kelola Deposit - Admin Pedia Panel</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -14,85 +14,90 @@
         theme: {
           extend: {
             colors: {
-              "admin-primary": "#1e293b",
-              "primary": "#456278", "on-primary": "#ffffff",
+              "primary": "#0f172a", "on-primary": "#ffffff",
               "surface": "#f8fafc", "on-surface": "#0f172a",
-              "outline": "#64748b", "success": "#10b981", "error": "#ef4444"
+              "surface-container-low": "#f1f5f9", "surface-container-highest": "#e2e8f0",
+              "outline": "#64748b", "error": "#ef4444", "secondary": "#334155"
+            },
+            fontFamily: {
+              "sans": ["Inter", "sans-serif"]
             }
           }
         }
       }
     </script>
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
         .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row">
-
-    <!-- Mobile Header Bar -->
-    <div class="md:hidden bg-admin-primary text-white flex items-center justify-between px-4 py-3 sticky top-0 z-50">
-        <div class="flex items-center gap-2">
-            <div class="w-7 h-7 bg-white text-admin-primary rounded-lg flex items-center justify-center font-black text-sm">AD</div>
-            <span class="font-bold text-sm">Admin Panel</span>
-        </div>
-        <button onclick="toggleAdminSidebar()" class="p-1.5 rounded-lg hover:bg-white/10">
-            <span class="material-symbols-outlined text-xl">menu</span>
-        </button>
-    </div>
+<body class="min-h-screen bg-surface flex">
 
     <!-- Sidebar Admin -->
-    <aside id="admin-sidebar" class="w-full md:w-64 bg-admin-primary text-white flex-col shrink-0 hidden md:flex">
-        <div class="p-6 border-b border-white/10 flex items-center gap-3">
-            <div class="w-8 h-8 bg-white text-admin-primary rounded-lg flex items-center justify-center font-black">AD</div>
-            <span class="font-black tracking-tight text-xl">Admin Panel</span>
+    <aside class="hidden md:flex flex-col w-64 fixed inset-y-0 left-0 bg-white border-r border-slate-200 z-50">
+        <div class="h-20 flex items-center px-8 border-b border-slate-200">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold mr-3">AP</div>
+            <span class="font-black text-lg tracking-tight">Admin Panel</span>
         </div>
-        <nav class="flex-1 p-4 space-y-1">
-            <a href="admin_index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
-                <span class="material-symbols-outlined">dashboard</span> Ringkasan
+        <div class="flex-1 py-6 px-4 space-y-2 overflow-y-auto no-scrollbar">
+            <a href="admin_index.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-[20px]">dashboard</span> Dashboard
             </a>
-            <a href="admin_users.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
-                <span class="material-symbols-outlined">group</span> Kelola Pengguna
+            <a href="admin_users.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-[20px]">group</span> Pengguna
             </a>
-            <a href="admin_orders.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
-                <span class="material-symbols-outlined">shopping_cart</span> Kelola Pesanan
+            <a href="admin_orders.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-[20px]">shopping_cart</span> Pesanan
             </a>
-            <a href="admin_deposits.html" class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-bold rounded-xl transition-all">
-                <span class="material-symbols-outlined">account_balance_wallet</span> Kelola Deposit
+            <a href="admin_deposits.html" class="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-xl font-bold shadow-md shadow-primary/20 text-sm">
+                <span class="material-symbols-outlined text-[20px]">payments</span> Deposit
             </a>
-            <a href="admin_tickets.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
-                <span class="material-symbols-outlined">confirmation_number</span> Kelola Tiket
+            <a href="admin_tickets.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+                <span class="material-symbols-outlined text-[20px]">confirmation_number</span> Tiket Bantuan
             </a>
-            <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl font-medium transition-all mt-8 border-t border-white/10 pt-6">
-                <span class="material-symbols-outlined">arrow_back</span> Kembali ke Member
-            </a>
-        </nav>
-        <div class="p-6">
-            <button onclick="logout()" class="w-full py-3 bg-error/20 hover:bg-error/30 text-error rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
-                <span class="material-symbols-outlined text-sm">logout</span> Keluar
+        </div>
+        <div class="p-4 border-t border-slate-200">
+            <button onclick="logout()" class="flex items-center justify-center gap-2 px-4 py-2.5 w-full bg-red-50 text-error hover:bg-red-100 rounded-xl font-bold text-sm transition-all">
+                <span class="material-symbols-outlined text-[18px]">logout</span> Keluar
             </button>
         </div>
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 p-6 md:p-10 overflow-y-auto">
-        <header class="mb-10">
-            <h1 class="text-3xl font-black text-on-surface tracking-tight">Kelola Deposit</h1>
-            <p class="text-outline font-medium mt-1">Daftar semua mutasi saldo masuk ke sistem.</p>
+    <main class="flex-1 md:ml-64 w-full">
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 flex items-center justify-between px-6 md:px-8">
+            <div class="flex items-center gap-3 md:hidden">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">AP</div>
+                <h1 class="text-lg font-black tracking-tight">Admin</h1>
+            </div>
+            <h1 class="text-xl font-black hidden md:block">Kelola Deposit</h1>
         </header>
 
-        <!-- Deposit Table -->
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+        <div class="p-6 md:p-8 max-w-7xl mx-auto">
+
+            <div class="mb-6 flex justify-between items-end">
+                <div>
+                    <h2 class="text-2xl font-black text-on-surface tracking-tight md:hidden">Deposit</h2>
+                    <p class="text-sm font-medium text-outline mt-1">Pantau mutasi dan ubah status request deposit pengguna.</p>
+                </div>
+                <button onclick="fetchAllDeposits()" class="flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-bold text-on-surface shadow-sm transition-all">
+                    <span class="material-symbols-outlined text-[18px]" data-icon="refresh">refresh</span> Segarkan
+                </button>
+            </div>
+
+            <!-- Tabel Deposit -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[800px]">
                     <thead>
-                        <tr class="bg-slate-50 border-b border-slate-100">
-                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">ID</th>
-                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Pengguna</th>
-                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Metode & Ref</th>
-                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Jumlah</th>
-                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Status</th>
-                            <th class="px-6 py-4 text-xs font-bold text-outline uppercase tracking-wider">Tanggal</th>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-outline uppercase tracking-wider">
+                            <th class="px-6 py-4">ID / Tanggal</th>
+                            <th class="px-6 py-4">Pengguna</th>
+                            <th class="px-6 py-4">Metode</th>
+                            <th class="px-6 py-4">Jumlah Transfer</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="deposit-table-body" class="divide-y divide-slate-100">
@@ -102,24 +107,79 @@
             </div>
         </div>
 
+        <!-- Pagination Controls -->
+        <div id="pagination-controls" class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 hidden max-w-7xl mx-auto px-6 md:px-8">
+            <p class="text-sm font-medium text-outline">
+                Menampilkan halaman <span id="current-page-text" class="font-bold text-on-surface">1</span> dari <span id="total-page-text" class="font-bold text-on-surface">1</span>
+                (<span id="total-data-text">0</span> total data)
+            </p>
+            <div class="flex items-center gap-2">
+                <button id="btn-prev" onclick="changePage(-1)" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all">Sebelumnya</button>
+                <button id="btn-next" onclick="changePage(1)" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all">Selanjutnya</button>
+            </div>
+        </div>
+
         <!-- Footer Credit -->
         <div class="text-center pt-8 pb-4 text-xs text-slate-400">
-            Made with <span class="text-red-400">❤</span> by <span class="font-semibold text-slate-500">SkillCode</span>
+            Admin Panel v1.0
         </div>
     </main>
+
+    <!-- Modal Edit Status Deposit -->
+    <div id="edit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="edit-modal-content">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-black text-lg text-on-surface">Proses Deposit</h3>
+                <button onclick="closeEditModal()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-200 text-slate-600 hover:bg-slate-300 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div class="p-6">
+                <input type="hidden" id="edit-deposit-id">
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-outline uppercase mb-2">Pilih Status Baru</label>
+                    <select id="edit-deposit-status" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary outline-none">
+                        <option value="pending">Pending (Menunggu)</option>
+                        <option value="success">Success (Berhasil)</option>
+                        <option value="canceled">Canceled (Dibatalkan)</option>
+                    </select>
+                </div>
+
+                <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-100 mb-6">
+                    <p class="text-xs text-yellow-800 font-medium leading-relaxed">
+                        <span class="font-bold">Peringatan:</span> Jika Anda mengubah status menjadi <span class="font-bold">Success</span>, pastikan uangnya benar-benar sudah masuk. Jangan lupa tambahkan saldo pengguna secara manual di menu <a href="admin_users.html" class="text-primary underline">Pengguna</a> jika ini adalah deposit manual.
+                    </p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="closeEditModal()" class="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors">Batal</button>
+                    <button onclick="saveDepositStatus()" id="save-status-btn" class="flex-1 py-3 bg-primary text-white rounded-xl font-bold text-sm hover:bg-[#1e293b] shadow-md transition-all flex justify-center items-center gap-2">
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
 
-        function toggleAdminSidebar() {
-            const sidebar = document.getElementById('admin-sidebar');
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('flex');
-        }
+        const formatDate = (isoStr) => {
+            const date = new Date(isoStr);
+            return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + date.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+        };
 
         function logout() {
             localStorage.clear();
             window.location.href = 'login.html';
+        }
+
+        let currentPage = 1;
+
+        function changePage(direction) {
+            currentPage += direction;
+            fetchAllDeposits();
         }
 
         async function fetchAllDeposits() {
@@ -128,51 +188,140 @@
             tbody.innerHTML = '<tr><td colspan="6" class="p-10 text-center font-bold text-outline">Memuat data deposit...</td></tr>';
 
             try {
-                const response = await fetch('http://localhost:8080/api/admin/deposits', {
+                const response = await fetch(`http://localhost:8080/api/admin/deposits?page=${currentPage}&limit=10`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const result = await response.json();
                 if(!response.ok) throw new Error(result.error);
 
+                const deposits = result.data;
+                const meta = result.meta;
+
+                // Update UI Pagination Controls
+                if (meta) {
+                    document.getElementById('pagination-controls').classList.remove('hidden');
+                    document.getElementById('current-page-text').textContent = meta.page;
+                    document.getElementById('total-page-text').textContent = meta.total_pages;
+                    document.getElementById('total-data-text').textContent = meta.total;
+
+                    document.getElementById('btn-prev').disabled = meta.page <= 1;
+                    document.getElementById('btn-next').disabled = meta.page >= meta.total_pages;
+                }
+
                 tbody.innerHTML = '';
-                result.data.forEach(dep => {
+                if (!deposits || deposits.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="p-10 text-center font-bold text-outline">Tidak ada mutasi deposit.</td></tr>';
+                    document.getElementById('pagination-controls').classList.add('hidden');
+                    return;
+                }
+
+                deposits.forEach(dep => {
                     const statusClass = dep.status === 'success' ? 'bg-green-100 text-green-700' :
-                                      dep.status === 'canceled' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
+                                        (dep.status === 'canceled' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700');
+                    const username = dep.user ? dep.user.name : 'Unknown';
 
                     const tr = document.createElement('tr');
-                    tr.className = "hover:bg-slate-50 transition-colors";
+                    tr.className = 'hover:bg-slate-50 transition-colors group';
                     tr.innerHTML = `
-                        <td class="px-6 py-4 text-xs font-bold text-outline">#${dep.id}</td>
                         <td class="px-6 py-4">
-                            <p class="text-sm font-bold text-on-surface">${dep.user.name}</p>
-                            <p class="text-[10px] text-outline font-medium">${dep.user.email}</p>
+                            <span class="font-bold text-sm text-on-surface block">REQ-${dep.id}</span>
+                            <span class="text-xs text-outline">${formatDate(dep.created_at)}</span>
                         </td>
                         <td class="px-6 py-4">
-                            <p class="text-sm font-bold text-on-surface">${dep.method}</p>
-                            <p class="text-[10px] text-primary font-mono">${dep.provider_reference || '-'}</p>
+                            <span class="font-bold text-sm text-on-surface block">@${username}</span>
                         </td>
                         <td class="px-6 py-4">
-                            <p class="text-sm font-black text-on-surface">${formatRupiah(dep.amount)}</p>
-                            <p class="text-[10px] text-outline font-medium">Masuk: ${formatRupiah(dep.balance_received)}</p>
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+                                    <span class="material-symbols-outlined text-[16px] text-slate-500">payments</span>
+                                </div>
+                                <span class="font-bold text-sm text-on-surface">${dep.method}</span>
+                            </div>
                         </td>
                         <td class="px-6 py-4">
-                            <span class="px-2 py-1 rounded-md text-[10px] font-black uppercase ${statusClass}">${dep.status}</span>
+                            <span class="font-black text-sm text-primary block">${formatRupiah(dep.amount)}</span>
+                            <span class="text-xs font-medium text-outline">Sama dengan: ${formatRupiah(dep.balance_received)}</span>
                         </td>
                         <td class="px-6 py-4">
-                            <p class="text-xs text-outline font-medium">${new Date(dep.created_at).toLocaleString('id-ID')}</p>
+                            <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold capitalize ${statusClass}">${dep.status}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="openEditModal(${dep.id}, '${dep.status}')" class="p-2 bg-white border border-slate-200 text-slate-600 hover:text-primary hover:border-primary rounded-xl transition-all shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                            </button>
                         </td>
                     `;
                     tbody.appendChild(tr);
                 });
             } catch (error) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center font-bold text-error">Gagal: ${error.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center font-bold text-red-500">${error.message}</td></tr>`;
             }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            if (localStorage.getItem('user_role') !== 'admin') return window.location.href = 'index.html';
-            fetchAllDeposits();
-        });
+        // Modal Logic
+        function openEditModal(depositId, currentStatus) {
+            document.getElementById('edit-deposit-id').value = depositId;
+            document.getElementById('edit-deposit-status').value = currentStatus.toLowerCase();
+
+            const modal = document.getElementById('edit-modal');
+            const content = document.getElementById('edit-modal-content');
+
+            modal.classList.remove('hidden');
+            void modal.offsetWidth;
+            content.classList.remove('scale-95', 'opacity-0');
+            content.classList.add('scale-100', 'opacity-100');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            const content = document.getElementById('edit-modal-content');
+
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        async function saveDepositStatus() {
+            const depositId = document.getElementById('edit-deposit-id').value;
+            const newStatus = document.getElementById('edit-deposit-status').value;
+            const token = localStorage.getItem('jwt_token');
+
+            const btn = document.getElementById('save-status-btn');
+            const originalText = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Menyimpan...`;
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/admin/deposits/${depositId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const result = await response.json();
+
+                if(!response.ok) throw new Error(result.error || 'Gagal mengubah status deposit');
+
+                alert('Status deposit berhasil diubah!');
+                closeEditModal();
+                fetchAllDeposits();
+
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchAllDeposits);
     </script>
 </body>
 </html>

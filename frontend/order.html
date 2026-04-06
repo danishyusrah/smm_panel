@@ -179,7 +179,8 @@
         // Fetch Data Layanan dari Backend
         async function fetchServices(token) {
             try {
-                const response = await fetch('http://localhost:8080/api/services', {
+                // Tambahkan parameter ?limit=5000 atau angka besar lain agar SEMUA kategori termuat di pilihan
+                const response = await fetch('http://localhost:8080/api/services?limit=5000', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const result = await response.json();
@@ -197,8 +198,8 @@
         function populateCategories() {
             const categorySelect = document.getElementById('category');
 
-            // Ekstrak nama kategori yang unik
-            const uniqueCategories = [...new Set(allServices.map(s => s.category.name))].sort();
+            // PERBAIKAN: s.category adalah string, bukan object s.category.name karena optimasi JOIN backend
+            const uniqueCategories = [...new Set(allServices.map(s => s.category || "Kategori Lainnya"))].sort();
 
             categorySelect.innerHTML = '<option value="">-- Pilih Kategori --</option>';
             uniqueCategories.forEach(cat => {
@@ -224,8 +225,8 @@
                 return;
             }
 
-            // Filter layanan berdasarkan kategori
-            const filteredServices = allServices.filter(s => s.category.name === catName);
+            // PERBAIKAN: Gunakan s.category secara langsung
+            const filteredServices = allServices.filter(s => (s.category || "Kategori Lainnya") === catName);
 
             serviceSelect.innerHTML = '<option value="">-- Pilih Layanan --</option>';
             filteredServices.forEach(srv => {

@@ -41,9 +41,12 @@ func GetServices(c *gin.Context) {
 	if err != nil || page < 1 {
 		page = 1
 	}
+
 	limit, err := strconv.Atoi(limitStr)
-	if err != nil || limit < 1 || limit > 200 {
+	if err != nil || limit < 1 {
 		limit = 50
+	} else if limit > 10000 {
+		limit = 10000 // Naikkan batas maksimal menjadi 10.000
 	}
 	offset := (page - 1) * limit
 

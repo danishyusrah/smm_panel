@@ -143,7 +143,11 @@
                 const ticket = result.data;
 
                 document.getElementById('ticket-subject').textContent = ticket.subject;
-                document.getElementById('ticket-meta').textContent = `Oleh: ${ticket.user.name} (${ticket.user.email})`;
+
+                // Mencegah crash jika relasi user kosong
+                const ticketUserName = (ticket.user && ticket.user.name) ? ticket.user.name : 'Unknown';
+                const ticketUserEmail = (ticket.user && ticket.user.email) ? ticket.user.email : '';
+                document.getElementById('ticket-meta').textContent = `Oleh: ${ticketUserName} (${ticketUserEmail})`;
 
                 const statusEl = document.getElementById('ticket-status');
                 statusEl.textContent = ticket.status;
@@ -159,13 +163,17 @@
                 const chatContainer = document.getElementById('chat-container');
                 chatContainer.innerHTML = '';
 
-                ticket.messages.forEach(msg => {
-                    const isAdmin = msg.user.role === 'admin';
-                    const initial = msg.user.name.charAt(0);
+                // FIX: Gunakan ticket.replies (Sesuai model Ticket terbaru di Golang)
+                const replies = ticket.replies || [];
+                replies.forEach(msg => {
+                    const isAdmin = msg.user && msg.user.role === 'admin';
+                    // FIX: Penanganan aman untuk nama pengirim
+                    const msgUserName = (msg.user && msg.user.name) ? msg.user.name : 'User';
+                    const initial = msgUserName.charAt(0).toUpperCase();
 
                     const msgHtml = `
                         <div class="flex ${isAdmin ? 'justify-end' : 'justify-start'} gap-3">
-                            ${!isAdmin ? `<div class="w-8 h-8 rounded-full bg-slate-300 flex items-center justify-center text-xs font-bold shrink-0">${initial}</div>` : ''}
+                            ${!isAdmin ? `<div class="w-8 h-8 rounded-full bg-slate-300 flex items-center justify-center text-xs font-bold shrink-0 text-slate-700">${initial}</div>` : ''}
                             <div class="max-w-[80%]">
                                 <div class="p-4 rounded-2xl ${isAdmin ? 'bg-primary text-white rounded-tr-none' : 'bg-white text-on-surface rounded-tl-none'} shadow-sm">
                                     <p class="text-sm font-medium leading-relaxed">${msg.message}</p>

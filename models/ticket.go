@@ -1,30 +1,25 @@
 package models
 
-import (
-	"time"
+import "time"
 
-	"gorm.io/gorm"
-)
-
-// Ticket merepresentasikan tabel tiket bantuan
 type Ticket struct {
-	ID        uint           `gorm:"primaryKey" json:"id"`
-	UserID    uint           `gorm:"not null;index" json:"user_id"`
-	User      User           `gorm:"foreignKey:UserID" json:"user"`
-	Subject   string         `gorm:"type:varchar(255);not null" json:"subject"`
-	Status    string         `gorm:"type:enum('open', 'answered', 'closed');default:'open'" json:"status"`
-	Messages  []TicketMessage `gorm:"foreignKey:TicketID" json:"messages"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
+	ID        uint          `gorm:"primaryKey" json:"id"`
+	UserID    uint          `json:"user_id"`
+	User      User          `gorm:"foreignKey:UserID" json:"user"` // Relasi ke User yang membuat tiket
+	Subject   string        `json:"subject"`
+	Status    string        `json:"status"` // "open", "answered", "closed"
+	Replies   []TicketReply `gorm:"foreignKey:TicketID" json:"replies"` // Relasi 1 tiket memiliki banyak balasan
+	CreatedAt time.Time     `json:"created_at"`
+	UpdatedAt time.Time     `json:"updated_at"`
 }
 
-// TicketMessage merepresentasikan pesan di dalam sebuah tiket
-type TicketMessage struct {
+// TicketReply merepresentasikan setiap balasan pesan di dalam sebuah tiket
+type TicketReply struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
-	TicketID  uint      `gorm:"not null;index" json:"ticket_id"`
-	UserID    uint      `gorm:"not null" json:"user_id"`
-	User      User      `gorm:"foreignKey:UserID" json:"user"`
-	Message   string    `gorm:"type:text;not null" json:"message"`
+	TicketID  uint      `json:"ticket_id"`
+	UserID    uint      `json:"user_id"`
+	User      User      `gorm:"foreignKey:UserID" json:"user"` // Relasi ke User (Bisa Admin atau Member yang membalas)
+	Message   string    `gorm:"type:text" json:"message"`
 	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }

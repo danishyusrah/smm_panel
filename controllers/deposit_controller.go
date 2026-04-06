@@ -7,8 +7,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"os"
+	"strconv"
 
 	"github.com/danishyusrah/smmpanel/config"
 	"github.com/danishyusrah/smmpanel/models"
@@ -164,4 +166,52 @@ func TripayCallback(c *gin.Context) {
 
 	// Tripay membutuhkan balasan JSON success: true agar tidak mengirim ulang webhook
 	c.JSON(http.StatusOK, gin.H{"success": true})
+}
+
+// GetUserDeposits mengambil riwayat deposit khusus untuk user yang sedang login
+func GetUserDeposits(c *gin.Context) {
+	userIDRaw, exists := c.Get("user_id")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Tidak diotorisasi"})
+		return
+	}
+	userID := userIDRaw.(uint)
+
+	pageStr := c.Query("page")
+	limitStr := c.Query("limit")
+
+	page, err := strconv.Atoi(pageStr)
+	if err != nil || page < 1 {
+		page = 1
+	}
+
+	limit, err := strconv.Atoi(limitStr)
+	if err != nil || limit < 1 {
+		limit = 10
+	} else if limit > 100 {
+		limit = 100
+	}
+	offset := (page - 1) * limit
+
+	var total int64
+	config.DB.Model(&models.Deposit{}).Where("user_id = ?", userID).Count(&total)
+
+	var deposits []models.Deposit
+	if err := config.DB.Where("user_id = ?", userID).Order("created_at desc").Limit(limit).Offset(offset).Find(&deposits).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil riwayat deposit"})
+		return
+	}
+
+	totalPages := int(math.Ceil(float64(total) / float64(limit)))
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Berhasil mengambil riwayat deposit",
+		"data":    deposits,
+		"meta": gin.H{
+			"page":        page,
+			"limit":       limit,
+			"total":       total,
+			"total_pages": totalPages,
+		},
+	})
 }

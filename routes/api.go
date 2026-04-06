@@ -50,7 +50,10 @@ func SetupRoutes(router *gin.Engine) {
 			protected.GET("/services", controllers.GetServices)
 			protected.POST("/order", controllers.CreateOrder)
 			protected.GET("/history", controllers.GetOrderHistory)
+
+			// Fitur Deposit (Isi Saldo)
 			protected.POST("/deposit", controllers.CreateDeposit)
+			protected.GET("/deposits", controllers.GetUserDeposits) // Tambahan rute untuk riwayat deposit member
 
 			// Sistem Tiket Bantuan (Member)
 			protected.POST("/tickets", controllers.CreateTicket)
