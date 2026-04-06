@@ -48,22 +48,22 @@
             <span class="font-black tracking-tight text-xl">Admin Panel</span>
         </div>
         <nav class="flex-1 p-4 space-y-1">
-            <a href="admin_index.html" class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-bold rounded-xl transition-all">
+            <a href="admin_/" class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white font-bold rounded-xl transition-all">
                 <span class="material-symbols-outlined">dashboard</span> Ringkasan
             </a>
-            <a href="admin_users.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+            <a href="users" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
                 <span class="material-symbols-outlined">group</span> Kelola Pengguna
             </a>
-            <a href="admin_orders.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+            <a href="orders" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
                 <span class="material-symbols-outlined">shopping_cart</span> Kelola Pesanan
             </a>
-            <a href="admin_deposits.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+            <a href="deposits" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
                 <span class="material-symbols-outlined">account_balance_wallet</span> Kelola Deposit
             </a>
-            <a href="admin_tickets.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
+            <a href="tickets" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 font-medium rounded-xl transition-all">
                 <span class="material-symbols-outlined">confirmation_number</span> Kelola Tiket
             </a>
-            <a href="index.html" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl font-medium transition-all mt-8 border-t border-white/10 pt-6">
+            <a href="/" class="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl font-medium transition-all mt-8 border-t border-white/10 pt-6">
                 <span class="material-symbols-outlined">arrow_back</span> Kembali ke Member
             </a>
         </nav>
@@ -150,7 +150,7 @@
 
         function logout() {
             localStorage.clear();
-            window.location.href = 'login.html';
+            window.location.href = 'login';
         }
 
         function addLog(message, type = 'info') {
@@ -176,7 +176,7 @@
         async function fetchAdminStats() {
             const token = localStorage.getItem('jwt_token');
             try {
-                const response = await fetch('http://localhost:8080/api/admin/dashboard', {
+                const response = await fetch('/api/admin/dashboard', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const result = await response.json();
@@ -199,7 +199,7 @@
             addLog("Memulai sinkronisasi layanan ke Medanpedia...", 'loading');
 
             try {
-                const response = await fetch('http://localhost:8080/api/admin/services/sync', {
+                const response = await fetch('/api/admin/services/sync', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
@@ -222,7 +222,7 @@
             addLog("Mengecek status pesanan pending ke Medanpedia...", 'loading');
 
             try {
-                const response = await fetch('http://localhost:8080/api/admin/orders/check-status', {
+                const response = await fetch('/api/admin/orders/check-status', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
@@ -242,7 +242,7 @@
             const role = localStorage.getItem('user_role');
             if (role !== 'admin') {
                 alert("Akses Ditolak: Anda bukan admin!");
-                window.location.href = 'index.html';
+                window.location.href = '/';
                 return;
             }
             fetchAdminStats();

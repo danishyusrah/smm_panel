@@ -1,7 +1,11 @@
 package main
 
 import (
+	"embed"
+	"html/template"
+	"io/fs"
 	"log"
+	"net/http"
 	"os"
 	"time"
 
@@ -12,14 +16,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// PERBAIKAN: Perintah untuk menanamkan folder frontend ke dalam binary
+//
+//go:embed frontend/*
+var embedFrontend embed.FS
+
 func main() {
-	// 1. Inisialisasi Koneksi Database
-	// Membaca file .env dan membuka koneksi ke MySQL melalui package config
+	// 1. Koneksi Database
 	config.ConnectDB()
 
 	// 2. Auto-Migrate Models
-	// GORM akan secara otomatis membuat atau memperbarui tabel di database
-	// sesuai dengan struktur struct yang telah kita definisikan.
 	log.Println("Menjalankan migrasi database otomatis...")
 	err := config.DB.AutoMigrate(
 		&models.User{},
@@ -28,65 +34,76 @@ func main() {
 		&models.Order{},
 		&models.BalanceLog{},
 		&models.Deposit{},
-		// Tambahkan model lain di sini jika Anda sudah membuat models/ticket.go atau models/news.go
+		&models.News{},
+		&models.Ticket{},
+		&models.TicketReply{},
 	)
 	if err != nil {
 		log.Fatalf("Gagal melakukan migrasi database: %v", err)
 	}
-	log.Println("Migrasi database berhasil!")
 
-	// 3. Background Worker (Tugas Otomatis)
-	// Menjalankan fungsi pengecekan status pesanan masal secara otomatis di latar belakang.
-	// Menggunakan goroutine agar tidak memblokir jalannya server utama.
+	// 3. Background Worker
 	go func() {
-		// Interval pengecekan (contoh: setiap 10 menit)
 		ticker := time.NewTicker(10 * time.Minute)
-		log.Println("Worker Otomatis: Pengecekan status pesanan diaktifkan (Setiap 10 menit)")
-
 		for range ticker.C {
-			log.Println("Worker: Memulai sinkronisasi status pesanan ke provider...")
-			// Memanggil fungsi PerformInternalStatusCheck yang ada di controllers/status_controller.go (Canvas)
-			updatedCount := controllers.PerformInternalStatusCheck()
-			log.Printf("Worker: Selesai. %d pesanan berhasil diperbarui.", updatedCount)
+			controllers.PerformInternalStatusCheck()
 		}
 	}()
 
-	// 4. Konfigurasi Mode Gin
-	// Mengatur mode Gin menjadi 'release' jika aplikasi berjalan di environment produksi
-	appEnv := os.Getenv("APP_ENV")
-	if appEnv == "production" {
+	// 4. Konfigurasi Gin
+	if os.Getenv("APP_ENV") == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
-	// Inisialisasi router default dari framework Gin
 	router := gin.Default()
 
-	// 5. Endpoint Health Check
-	// Berguna untuk memastikan server berjalan tanpa harus melewati middleware auth
-	router.GET("/ping", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"status":  "success",
-			"message": "Server SMM Panel Aktif",
-			"app":     os.Getenv("APP_NAME"),
-			"time":    time.Now().Format(time.RFC3339),
-		})
-	})
+	// 5. Integrasi Frontend (HTML & Assets)
+	// Kita ambil sub-folder "frontend" agar path di route lebih bersih
+	frontendFiles, _ := fs.Sub(embedFrontend, "frontend")
 
-	// 6. Daftarkan Seluruh Routing API
-	// Memanggil SetupRoutes dari package routes untuk mendaftarkan endpoint Member & Admin
+	// Daftarkan template HTML dari file yang di-embed
+	templ := template.Must(template.New("").ParseFS(embedFrontend, "frontend/*.html"))
+	router.SetHTMLTemplate(templ)
+
+	// Sajikan file statis (jika ada folder assets seperti css/js)
+	router.StaticFS("/assets", http.FS(frontendFiles))
+
+	// 6. Setup API & Page Routes
 	routes.SetupRoutes(router)
 
-	// 7. Jalankan Server
-	// Mengambil port dari environment variable, default ke 8080 jika tidak diset
+	// 7. Route untuk Halaman Web (Agar user bisa buka langsung tanpa .html)
+	// Halaman Utama/Landing
+	router.GET("/", func(c *gin.Context) { c.HTML(http.StatusOK, "index.html", nil) })
+	// Halaman Login & Register
+	router.GET("/login", func(c *gin.Context) { c.HTML(http.StatusOK, "login.html", nil) })
+	router.GET("/register", func(c *gin.Context) { c.HTML(http.StatusOK, "register.html", nil) })
+	// Dashboard & Fitur
+	router.GET("/home", func(c *gin.Context) { c.HTML(http.StatusOK, "home.html", nil) })
+	router.GET("/order", func(c *gin.Context) { c.HTML(http.StatusOK, "order.html", nil) })
+	router.GET("/history", func(c *gin.Context) { c.HTML(http.StatusOK, "history.html", nil) })
+	router.GET("/services", func(c *gin.Context) { c.HTML(http.StatusOK, "services.html", nil) })
+	router.GET("/deposit", func(c *gin.Context) { c.HTML(http.StatusOK, "deposit.html", nil) })
+	router.GET("/tickets", func(c *gin.Context) { c.HTML(http.StatusOK, "tickets.html", nil) })
+	router.GET("/ticket-detail", func(c *gin.Context) { c.HTML(http.StatusOK, "ticket_detail.html", nil) })
+	router.GET("/settings", func(c *gin.Context) { c.HTML(http.StatusOK, "settings.html", nil) })
+	router.GET("/api-docs", func(c *gin.Context) { c.HTML(http.StatusOK, "api_docs.html", nil) })
+
+	// Route Admin
+	admin := router.Group("/admin")
+	{
+		admin.GET("/", func(c *gin.Context) { c.HTML(http.StatusOK, "admin_index.html", nil) })
+		admin.GET("/users", func(c *gin.Context) { c.HTML(http.StatusOK, "admin_users.html", nil) })
+		admin.GET("/orders", func(c *gin.Context) { c.HTML(http.StatusOK, "admin_orders.html", nil) })
+		admin.GET("/deposits", func(c *gin.Context) { c.HTML(http.StatusOK, "admin_deposits.html", nil) })
+		admin.GET("/tickets", func(c *gin.Context) { c.HTML(http.StatusOK, "admin_tickets.html", nil) })
+	}
+
+	// 8. Jalankan Server
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
-	log.Printf("Aplikasi %s berjalan pada port :%s", os.Getenv("APP_NAME"), port)
-
-	// Menjalankan HTTP server
-	if err := router.Run(":" + port); err != nil {
-		log.Fatalf("Gagal menjalankan server: %v", err)
-	}
+	log.Printf("Server menyatu berjalan di: http://localhost:%s", port)
+	router.Run(":" + port)
 }

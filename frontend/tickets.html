@@ -38,8 +38,8 @@
             <span class="font-black text-lg tracking-tight hidden sm:block">Pedia Panel</span>
         </div>
         <div class="flex items-center gap-4 sm:gap-6">
-            <a href="index.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
-            <a href="history.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
+            <a href="/" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
+            <a href="history" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
             <button onclick="openCreateModal()" class="bg-primary text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-primary/20">Buat Tiket Baru</button>
         </div>
     </nav>
@@ -94,7 +94,7 @@
             const list = document.getElementById('tickets-list');
 
             try {
-                const response = await fetch('http://localhost:8080/api/tickets', {
+                const response = await fetch('/api/tickets', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const result = await response.json();
@@ -108,7 +108,7 @@
                 result.data.forEach(t => {
                     const statusColor = t.status === 'open' ? 'bg-yellow-100 text-yellow-700' : t.status === 'answered' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-700';
                     list.innerHTML += `
-                        <div class="bg-white p-6 rounded-3xl border border-surface-container-low flex items-center justify-between hover:shadow-md transition-all cursor-pointer" onclick="window.location.href='ticket_detail.html?id=${t.id}'">
+                        <div class="bg-white p-6 rounded-3xl border border-surface-container-low flex items-center justify-between hover:shadow-md transition-all cursor-pointer" onclick="window.location.href='ticket_detail?id=${t.id}'">
                             <div class="flex items-center gap-4">
                                 <div class="w-12 h-12 bg-surface-container-low rounded-2xl flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined">confirmation_number</span>
@@ -132,7 +132,7 @@
             const message = document.getElementById('message').value;
 
             try {
-                const res = await fetch('http://localhost:8080/api/tickets', {
+                const res = await fetch('/api/tickets', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ subject, message })

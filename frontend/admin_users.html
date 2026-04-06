@@ -42,19 +42,19 @@
             <span class="font-black text-lg tracking-tight">Admin Panel</span>
         </div>
         <div class="flex-1 py-6 px-4 space-y-2 overflow-y-auto no-scrollbar">
-            <a href="admin_index.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+            <a href="admin" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
                 <span class="material-symbols-outlined text-[20px]">dashboard</span> Dashboard
             </a>
-            <a href="admin_users.html" class="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-xl font-bold shadow-md shadow-primary/20 text-sm">
+            <a href="users" class="flex items-center gap-3 px-4 py-3 bg-primary text-white rounded-xl font-bold shadow-md shadow-primary/20 text-sm">
                 <span class="material-symbols-outlined text-[20px]">group</span> Pengguna
             </a>
-            <a href="admin_orders.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+            <a href="orders" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
                 <span class="material-symbols-outlined text-[20px]">shopping_cart</span> Pesanan
             </a>
-            <a href="admin_deposits.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+            <a href="deposits" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
                 <span class="material-symbols-outlined text-[20px]">payments</span> Deposit
             </a>
-            <a href="admin_tickets.html" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
+            <a href="tickets" class="flex items-center gap-3 px-4 py-3 text-outline hover:text-primary hover:bg-slate-50 rounded-xl font-bold transition-all text-sm">
                 <span class="material-symbols-outlined text-[20px]">confirmation_number</span> Tiket Bantuan
             </a>
         </div>
@@ -181,7 +181,7 @@
 
         function logout() {
             localStorage.clear();
-            window.location.href = 'login.html';
+            window.location.href = 'login';
         }
 
         let currentPage = 1;

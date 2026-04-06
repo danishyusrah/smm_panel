@@ -40,8 +40,8 @@
             <span class="font-black text-lg tracking-tight hidden sm:block">Pedia Panel</span>
         </div>
         <div class="flex items-center gap-4 sm:gap-6">
-            <a href="index.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
-            <a href="history.html" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
+            <a href="/" class="text-sm font-bold text-outline hover:text-primary transition-colors">Beranda</a>
+            <a href="history" class="text-sm font-bold text-outline hover:text-primary transition-colors">Riwayat</a>
             <a href="#" onclick="logout()" class="text-sm font-bold text-error hover:underline">Logout</a>
         </div>
     </nav>
@@ -163,14 +163,14 @@
         function logout() {
             localStorage.removeItem('jwt_token');
             localStorage.removeItem('user_role');
-            window.location.href = 'login.html';
+            window.location.href = 'login';
         }
 
         // Cek Login Saat Halaman Dimuat
         document.addEventListener('DOMContentLoaded', async () => {
             const token = localStorage.getItem('jwt_token');
             if (!token) {
-                window.location.href = 'login.html';
+                window.location.href = 'login';
                 return;
             }
             await fetchServices(token);
@@ -180,7 +180,7 @@
         async function fetchServices(token) {
             try {
                 // Tambahkan parameter ?limit=5000 atau angka besar lain agar SEMUA kategori termuat di pilihan
-                const response = await fetch('http://localhost:8080/api/services?limit=5000', {
+                const response = await fetch('/api/services?limit=5000', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const result = await response.json();
@@ -317,7 +317,7 @@
             document.getElementById('success-box').classList.add('hidden');
 
             try {
-                const response = await fetch('http://localhost:8080/api/order', {
+                const response = await fetch('/api/order', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
